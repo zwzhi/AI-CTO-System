@@ -1,6 +1,8 @@
-# AI CTO System v3.1：安装与首次使用
+> **语言 / Language**: 简体中文 | [English](./en/GETTING_STARTED.md)
 
-本指南面向使用 **Antigravity (AGY)**、**Codex App / CLI / IDE** 或 **ZCode** 的开发者。`v3.1.0` 由 **薄网关 Skill + 五份 CTO Playbooks + 零依赖架构探针 CLI（`bin/ai-cto.mjs`）** 组成，无需后台服务或第三方依赖。
+# AI CTO System v3.2：安装与首次使用
+
+本指南面向使用 **Antigravity (AGY)**、**Codex App / CLI / IDE** 或 **ZCode** 的开发者。`v3.2.0` 由 **薄网关 Skill + 五份 CTO Playbooks + 零依赖架构探针 CLI（`bin/ai-cto.mjs`，支持 `--lang zh|en`）** 组成，无需后台服务或第三方依赖。
 
 ## 1. 环境要求
 

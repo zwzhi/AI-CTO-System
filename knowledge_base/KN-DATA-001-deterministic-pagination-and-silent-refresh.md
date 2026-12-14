@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-DATA-001-deterministic-pagination-and-silent-refresh.md)
+
 # KN-DATA-001：唯一键兜底分页与静默刷新
 
 - **状态：** `VERIFIED`

@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-SEC-001-zero-secret-and-pii-minimization.md)
+
 # KN-SEC-001：凭据零入库与日志 PII 最小化
 
 - **状态：** `VERIFIED`

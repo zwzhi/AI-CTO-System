@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md)
+
 # KN-QUAL-001：旧构建对照组复现与发版四项硬读回
 
 - **状态：** `VERIFIED`

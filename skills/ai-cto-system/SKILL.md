@@ -3,7 +3,7 @@ name: ai-cto-system
 description: "Automatically use when a user presents a new product or AI project idea, asks to review or take over an existing project, requests a material feature, architecture, delivery, maintenance, or portfolio decision, or explicitly asks for AI CTO System. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill."
 ---
 
-# AI CTO System v3.1 Gateway
+# AI CTO System v3.2 Gateway
 
 Use this Skill as a thin, high-signal entry gateway into the AI CTO System (Principal Architect & Quality Gatekeeper). Keep the target project repository as the authority and load only the Playbook and context required for the current route.
 
@@ -83,6 +83,8 @@ Never hard-code a developer's local path, silently fall back to a different repo
 | Installation or CLI usage | `docs/GETTING_STARTED.md` |
 | Ordinary conversation, simple explanation, or low-risk direct work | No AI CTO governance context |
 
+Bilingual authority parity: match the user's conversation language—use `docs/00`–`04`, `templates/`, and `knowledge_base/` for Chinese, or `docs/en/00`–`04`, `templates/en/` (`init`/`distill --lang en`), and `knowledge_base/en/` for English.
+
 ### Deterministic CTO Probe CLI (`bin/ai-cto.mjs`)
 
 When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over guessing:
@@ -103,7 +105,7 @@ When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over gu
 7. Separated authorization: `commit`, `push`, deploy/release, restart/migration, and data writes each require explicit authorization, execution, real readback, and reporting.
 8. Risk-based review & stops: for L3+ or high-risk work, run an independent pre-implementation subagent review (1-3 risk angles); stop immediately on conflicting evidence, unknown impact, or out-of-scope actions.
 9. Handoff, privacy & response: update minimal checkpoints in `PROJECT_STATE.md` (re-verify against disk on resume), never store secrets/tokens/raw transcripts/full diffs in Memory, and use one-line routing for L1-L2 vs full contract for L3-L4/Gates.
-10. Proactive lesson capture & self-evolution boundary: auto-update target-project state/memory in-workspace; ONLY when resolving a non-trivial root-cause bug, production incident, third-party/infra pitfall, or user workflow correction (never on routine CRUD/copy edits), proactively summarize a 1-line sanitized lesson at the end of the reply and ask if the user wants it saved to global `knowledge_base/` or `User Brain` (write cross-repo only after explicit user approval, respecting the <=20-card cap; never self-modify core safety/opt-out/routing constitution rules).
+10. Proactive lesson capture & self-evolution boundary: auto-update target-project state/memory in-workspace; ONLY when resolving a non-trivial root-cause bug, production incident, third-party/infra pitfall, or user workflow correction (never on routine CRUD/copy edits), proactively summarize a 1-line sanitized lesson at the end of the reply and ask if the user wants it saved to global `knowledge_base/` or `User Brain` (write cross-repo only after explicit user approval, respecting the <=20-card cap and keeping `zh-CN` and `en` mirrors in sync; never self-modify core safety/opt-out/routing constitution rules).
 
 ## Host execution plane
 

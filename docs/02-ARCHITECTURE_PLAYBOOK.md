@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/02-ARCHITECTURE_PLAYBOOK.md)
+
 # 02 · 分级架构设计手册（Tier S / M / L）
 
 > 核心原则：架构复杂度必须与系统真实规模和风险相称。先运行 `node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs inspect <target-dir>` 获取项目规模、热点与红线基线，再按 Tier 选择最小充分的设计深度。

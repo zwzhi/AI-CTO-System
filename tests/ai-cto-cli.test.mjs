@@ -318,3 +318,34 @@ test('CLI-07 self-dogfooding audit on REPO_ROOT passes inspect, all 3 gate stage
   const distillData = JSON.parse(distillRes.stdout);
   assert.ok(distillData.candidateCount >= 5, `expected >= 5 distilled rules from REPO_ROOT, got ${distillData.candidateCount}`);
 });
+
+test('CLI-08 init and distill support --lang en cleanly with zero unreplaced placeholders', () => {
+  const dir = makeTempRepo('ai-cto-v32-en-');
+  try {
+    const initRes = runCli(['init', dir, '--tier', 'M', '--lang', 'en', '--json']);
+    assert.equal(initRes.status, 0);
+    const initData = JSON.parse(initRes.stdout);
+    assert.equal(initData.lang, 'en');
+
+    const agentsText = fs.readFileSync(path.join(dir, 'AGENTS.md'), 'utf8');
+    const stateText = fs.readFileSync(path.join(dir, 'PROJECT_STATE.md'), 'utf8');
+    const memoryText = fs.readFileSync(path.join(dir, 'PROJECT_MEMORY.md'), 'utf8');
+    assert.ok(agentsText.includes('3-Minute Project Overview') || agentsText.includes('Non-Negotiable Engineering Redlines'));
+    assert.ok(!agentsText.includes('{{') && !stateText.includes('{{') && !memoryText.includes('{{'), 'must have zero unreplaced placeholders');
+
+    fs.appendFileSync(path.join(dir, 'PROJECT_MEMORY.md'), '\n- Guardrail: Never store raw credentials or 192.168.1.50 in repository files.\n', 'utf8');
+    const distillMd = runCli(['distill', dir, '--lang', 'en']);
+    assert.equal(distillMd.status, 0);
+    assert.ok(distillMd.stdout.includes('# KN-CANDIDATE: Sanitized Lessons Distilled from'));
+    assert.ok(distillMd.stdout.includes('<REDACTED_IP>'));
+
+    const distillJson = runCli(['distill', dir, '--lang', 'en', '--json']);
+    assert.equal(distillJson.status, 0);
+    const distillData = JSON.parse(distillJson.stdout);
+    assert.equal(distillData.lang, 'en');
+    assert.ok(distillData.candidateCount >= 1);
+  }
+  finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

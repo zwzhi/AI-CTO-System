@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-AI-001-advisory-ai-boundary-and-monolith-modification.md)
+
 # KN-AI-001：AI 建议权隔离与巨石模块改动守则
 
 - **状态：** `VERIFIED`

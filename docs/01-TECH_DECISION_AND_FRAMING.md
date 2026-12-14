@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/01-TECH_DECISION_AND_FRAMING.md)
+
 # 01 · 技术立项、三方案权衡与事前验尸
 
 > 目标：在写第一行业务代码之前，用 15 分钟的高质量技术判断替代事后几个月的返工。本手册合并了原 Idea Intake、开源调研、Build vs Buy 与立项门禁。

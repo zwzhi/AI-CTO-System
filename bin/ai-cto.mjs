@@ -34,13 +34,13 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`AI CTO System v3.1.0 — Deterministic Architecture Probe & Gate CLI
+  console.log(`AI CTO System v3.2.0 — Deterministic Architecture Probe & Gate CLI
 
 Usage:
   node bin/ai-cto.mjs inspect [dir] [--json] [--top N]
-  node bin/ai-cto.mjs init [dir] [--tier S|M|L] [--dry-run] [--json]
+  node bin/ai-cto.mjs init [dir] [--tier S|M|L] [--lang zh|en] [--dry-run] [--json]
   node bin/ai-cto.mjs gate [dir] [--stage design|delivery|handoff] [--json]
-  node bin/ai-cto.mjs distill [dir] [--json]`);
+  node bin/ai-cto.mjs distill [dir] [--lang zh|en] [--json]`);
 }
 
 function main() {
@@ -64,6 +64,7 @@ function main() {
     if (cmd === 'init') {
       const result = initProject(targetDir, {
         tier: typeof flags.tier === 'string' ? flags.tier : 'M',
+        lang: typeof flags.lang === 'string' ? flags.lang : 'zh',
         dryRun: Boolean(flags['dry-run']),
         ctoRoot: CTO_ROOT
       });
@@ -78,7 +79,9 @@ function main() {
       process.exit(result.result === 'GATE_PASSED' ? 0 : 1);
     }
     if (cmd === 'distill') {
-      const result = distillProject(targetDir);
+      const result = distillProject(targetDir, {
+        lang: typeof flags.lang === 'string' ? flags.lang : 'zh'
+      });
       console.log(asJson ? JSON.stringify(result, null, 2) : formatDistillReport(result));
       process.exit(0);
     }

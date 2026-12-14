@@ -1,8 +1,10 @@
+**语言 / Language**: 简体中文 | [English](./README_EN.md)
+
 # AI CTO System
 
 > **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Codex / ZCode**，零第三方运行时依赖（`v3.1.0`）。
 >
-> *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI.*
+> *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI (`--lang zh|en`).*
 
 **定位与双平面分离（[ADR-0001](./docs/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md)）**：`AI-CTO-System` 是**治理、架构决策与确定性探针平面**；宿主 Agent（Antigravity / Codex / ZCode）是**执行平面**，负责模型推理、文件读写、Shell、子代理并发与浏览器实测。不另起后台守护进程，也不造第二套运行时状态机。
 
@@ -226,14 +228,14 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -Tar
 # 只读体检任意项目（技术栈、>1500/3000 行巨石文件、密钥/SQL 泄露红线、治理新鲜度）
 node bin/ai-cto.mjs inspect /path/to/project
 
-# 按规模生成治理骨架（S 仅生成 AGENTS.md + .gitignore；M/L 补齐 STATE/MEMORY；永不覆盖已有文件）
-node bin/ai-cto.mjs init /path/to/project --tier M
+# 按规模生成治理骨架（S 仅生成 AGENTS.md + .gitignore；M/L 补齐 STATE/MEMORY；--lang zh|en；永不覆盖已有文件）
+node bin/ai-cto.mjs init /path/to/project --tier M --lang zh
 
 # 设计 / 发版 / 交接前硬门禁检查（GATE_PASSED 返回 0，GATE_BLOCKED 返回 1）
 node bin/ai-cto.mjs gate /path/to/project --stage delivery
 
-# 从项目记忆提取脱敏经验卡草稿（支持无序列表与编号规则）
-node bin/ai-cto.mjs distill /path/to/project
+# 从项目记忆提取脱敏经验卡草稿（支持无序列表、编号规则与 --lang zh|en）
+node bin/ai-cto.mjs distill /path/to/project --lang zh
 ```
 
 ### 3. 对话中常见唤醒与退出
@@ -247,6 +249,6 @@ node bin/ai-cto.mjs distill /path/to/project
 
 ## 版本演进与许可证
 
-- **当前封箱版本**：**`v3.1.0`**（认知内核蒸馏 + 零依赖探针 CLI + 第一性原理减法三刀 + 防拖慢 4 条限速阀 + 反无用自进化熔断 + 全套三宿主自审闭环）。
+- **当前版本**：**`v3.2.0`**（全仓中英双语 `zh-CN` / `en` 镜像对齐 + `--lang zh|en` CLI 支持 + 主动经验捕手与四层进化边界）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。

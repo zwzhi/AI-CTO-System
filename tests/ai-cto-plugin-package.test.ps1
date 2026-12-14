@@ -23,7 +23,7 @@ Assert-True (Test-Path -LiteralPath $builderPath -PathType Leaf) 'Plugin builder
 
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 Assert-True ($manifest.name -eq 'ai-cto-system') 'Plugin name must be canonical.'
-Assert-True ($manifest.version -eq '3.1.0') 'Plugin version must be 3.1.0.'
+Assert-True ($manifest.version -eq '3.2.0') 'Plugin version must be 3.2.0.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'hooks')) 'Plugin must not declare hooks.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'apps')) 'Plugin must not declare apps.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'mcpServers')) 'Plugin must not declare MCP servers.'
@@ -42,6 +42,8 @@ try {
 
   $required = @(
     'LICENSE',
+    'README.md',
+    'README_EN.md',
     'package.json',
     '.codex-plugin\plugin.json',
     'skills\ai-cto-system\SKILL.md',
@@ -52,9 +54,13 @@ try {
     'lib\gate.mjs',
     'lib\distill.mjs',
     'docs\00-CONSTITUTION_AND_ROUTING.md',
+    'docs\en\00-CONSTITUTION_AND_ROUTING.md',
     'docs\GETTING_STARTED.md',
+    'docs\en\GETTING_STARTED.md',
     'templates\AGENTS_TEMPLATE.md',
+    'templates\en\AGENTS_TEMPLATE.md',
     'knowledge_base\README.md',
+    'knowledge_base\en\README.md',
     'evaluations\project_usage\README.md'
   )
   foreach ($path in $required) {

@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md)
+
 # KN-DATA-002：生产库 Schema 变更与事务回滚测试
 
 - **状态：** `VERIFIED`

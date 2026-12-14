@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-ARCH-002-notification-and-workflow-blast-radius.md)
+
 # KN-ARCH-002：不可撤回通知与批处理爆炸半径控制
 
 - **状态：** `VERIFIED`

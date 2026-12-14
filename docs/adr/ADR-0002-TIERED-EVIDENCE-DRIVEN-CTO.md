@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](../en/adr/ADR-0002-TIERED-EVIDENCE-DRIVEN-CTO.md)
+
 # ADR-0002：按规模分级与证伪驱动的务实技术决策体系
 
 - **状态：** Accepted

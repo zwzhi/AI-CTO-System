@@ -3,7 +3,9 @@ name: ai-cto-system
 description: Use when governing an AI project, starting a new product or AI project idea, taking over or continuing an existing project, or making material feature, architecture, delivery, maintenance, or portfolio decisions. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill.
 ---
 
-# AI CTO System v3.1
+# AI CTO System v3.2
+
+> **语言 / Language**: 简体中文 | [English](./README_EN.md) · [English Playbooks](./docs/en/00-CONSTITUTION_AND_ROUTING.md)
 
 ## 1. Mission
 
@@ -55,4 +57,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Codex App / CLI / IDE、ZCode�
 
 ## 6. Version Baseline
 
-当前版本：**`v3.1.0`**（认知内核蒸馏 + 零依赖架构探针 CLI + 第一性原理减法与防拖慢限速阀）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.2.0`**（全仓中英双语镜像 + `--lang zh|en` CLI + 主动经验捕手与四层进化边界）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/04-ONBOARDING_AND_OPS.md)
+
 # 04 · 存量项目接管、运维复盘与组合治理
 
 > 目标：在 10 分钟内看清任何已有项目的真实架构、运行基线与隐藏地雷，在不破坏用户现场的前提下纳入有序治理，并将每次实战踩坑转化为跨项目复利。
@@ -40,7 +42,7 @@ node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs init <target-dir> --tier <S|M|L>
 ## 3. 跨项目经验提取与组合治理（Portfolio & Compounding）
 
 - **主动经验捕手（解决“人想不起来说”）**：日常普通 CRUD 与小修保持零打扰；每当排掉排查多轮的反直觉真 Bug、第三方/基础设施暗坑、线上故障回滚或用户纠正错误工作习惯时，AI 在交付末尾**主动总结一行脱敏经验草稿并顺嘴一问**：`💡 发现跨项目通用坑：[一句话根因与防线]，要顺手记入全局避坑库吗？（回“记”即入库，忽略则跳过）`。
-- **批量脱敏提取（`distill` 兜底）**：在里程碑收口、事故复盘或定期巡检时，运行 `node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs distill <target-dir>` 自动脱敏提取规则草稿，经人工确认后写入 [knowledge_base/](../knowledge_base/README.md)（`CANDIDATE` → 跨 2+ 项目复现验证后标为 `VERIFIED`）。
+- **批量脱敏提取（`distill` 兜底）**：在里程碑收口、事故复盘或定期巡检时，运行 `node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs distill <target-dir>` 自动脱敏提取规则草稿，经人工确认后**同时写入** [knowledge_base/](../knowledge_base/README.md)（`zh-CN`）与 [knowledge_base/en/](../knowledge_base/en/README.md)（`en`）（`CANDIDATE` → 跨 2+ 项目复现验证后标为 `VERIFIED`）。
 - **四层自我进化权限边界**：① 当前项目内 `PROJECT_STATE / MEMORY` 自动随开发更新；② 全局 `knowledge_base/`（`<=20` 张优胜劣汰）与 `User Brain` 由 AI 主动总结、人类一字确认后落盘；③ `bin/ai-cto.mjs` 探针代码仅在真实漏检/误报血案且对照组证伪通过后受控修改（锁死 4 子命令）；④ 核心安全红线、分离授权与 `AI_CTO_MODE: OFF` 退出权属冻结宪法，**严禁 AI 任何形式的自进化修改**。
 - **多项目组合优先级**：跨项目分配精力时，优先守住三条底线——① **共享单机/数据库资源争用与磁盘水位风险**；② **线上阻断性故障与凭据过期风险**；③ **高复利共用底座资产提取**。
 

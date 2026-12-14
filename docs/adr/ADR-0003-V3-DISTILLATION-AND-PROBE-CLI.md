@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](../en/adr/ADR-0003-V3-DISTILLATION-AND-PROBE-CLI.md)
+
 # ADR-0003：v3.0 认知内核蒸馏与零依赖确定性探针 CLI
 
 - **状态：** Accepted

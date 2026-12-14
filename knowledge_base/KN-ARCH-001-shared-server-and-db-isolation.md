@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-ARCH-001-shared-server-and-db-isolation.md)
+
 # KN-ARCH-001：共享单机与数据库隔离红线
 
 - **状态：** `VERIFIED`

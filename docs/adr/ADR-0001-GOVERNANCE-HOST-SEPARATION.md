@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](../en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md)
+
 # ADR-0001：AI CTO 治理平面与宿主执行平面分离
 
 - **状态：** Accepted

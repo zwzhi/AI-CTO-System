@@ -34,11 +34,59 @@ $requiredFiles = @(
   'knowledge_base\KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md',
   'knowledge_base\KN-SEC-001-zero-secret-and-pii-minimization.md',
   'knowledge_base\KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md',
-  'knowledge_base\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md'
+  'knowledge_base\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md',
+  'README_EN.md',
+  'AGENTS_EN.md',
+  'docs\en\00-CONSTITUTION_AND_ROUTING.md',
+  'docs\en\01-TECH_DECISION_AND_FRAMING.md',
+  'docs\en\02-ARCHITECTURE_PLAYBOOK.md',
+  'docs\en\03-QUALITY_AND_DELIVERY.md',
+  'docs\en\04-ONBOARDING_AND_OPS.md',
+  'docs\en\GETTING_STARTED.md',
+  'docs\en\adr\ADR-0001-GOVERNANCE-HOST-SEPARATION.md',
+  'docs\en\adr\ADR-0002-TIERED-EVIDENCE-DRIVEN-CTO.md',
+  'docs\en\adr\ADR-0003-V3-DISTILLATION-AND-PROBE-CLI.md',
+  'templates\en\AGENTS_TEMPLATE.md',
+  'templates\en\PROJECT_STATE_TEMPLATE.md',
+  'templates\en\PROJECT_MEMORY_TEMPLATE.md',
+  'templates\en\ADR_TEMPLATE.md',
+  'templates\en\KNOWLEDGE_CARD_TEMPLATE.md',
+  'knowledge_base\en\README.md',
+  'knowledge_base\en\KN-ARCH-001-shared-server-and-db-isolation.md',
+  'knowledge_base\en\KN-ARCH-002-notification-and-workflow-blast-radius.md',
+  'knowledge_base\en\KN-DATA-001-deterministic-pagination-and-silent-refresh.md',
+  'knowledge_base\en\KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md',
+  'knowledge_base\en\KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md',
+  'knowledge_base\en\KN-SEC-001-zero-secret-and-pii-minimization.md',
+  'knowledge_base\en\KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md',
+  'knowledge_base\en\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md'
 )
 
 foreach ($rel in $requiredFiles) {
-  Assert-True (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf) "Missing required v3.0 file: $rel"
+  Assert-True (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf) "Missing required v3.2 file: $rel"
+}
+
+$parityPairs = @(
+  @('docs', 'docs\en'),
+  @('docs\adr', 'docs\en\adr'),
+  @('templates', 'templates\en'),
+  @('knowledge_base', 'knowledge_base\en')
+)
+foreach ($pair in $parityPairs) {
+  $zhNames = @(Get-ChildItem -LiteralPath (Join-Path $root $pair[0]) -Filter '*.md' -File | Select-Object -ExpandProperty Name | Sort-Object)
+  $enNames = @(Get-ChildItem -LiteralPath (Join-Path $root $pair[1]) -Filter '*.md' -File | Select-Object -ExpandProperty Name | Sort-Object)
+  $diff = @(Compare-Object -ReferenceObject $zhNames -DifferenceObject $enNames)
+  Assert-True ($diff.Count -eq 0) ("Bilingual directory parity mismatch between $($pair[0]) and $($pair[1]): " + (($diff | ForEach-Object { "$($_.SideIndicator) $($_.InputObject)" }) -join ', '))
+}
+
+$initText = Get-Content -LiteralPath (Join-Path $root 'lib\init.mjs') -Raw -Encoding UTF8
+foreach ($tpl in @('AGENTS_TEMPLATE.md','PROJECT_STATE_TEMPLATE.md','PROJECT_MEMORY_TEMPLATE.md')) {
+  $enTplPath = Join-Path $root ("templates\en\$tpl")
+  $enTplText = Get-Content -LiteralPath $enTplPath -Raw -Encoding UTF8
+  $placeholders = [regex]::Matches($enTplText, '\{\{([A-Z0-9_]+)\}\}') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+  foreach ($ph in $placeholders) {
+    Assert-True ($initText -match "\b$ph\s*:") "English template $tpl uses unmapped placeholder: $ph"
+  }
 }
 
 $brainFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'memory\user_brain') -Filter '*.md' -File)

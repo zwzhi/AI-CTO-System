@@ -1,3 +1,5 @@
+> **语言 / Language**: 简体中文 | [English](./en/KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md)
+
 # KN-ENV-001：Windows 中文环境与双 Shell 兼容铁律
 
 - **状态：** `VERIFIED`
