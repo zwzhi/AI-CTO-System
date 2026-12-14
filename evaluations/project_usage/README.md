@@ -1,14 +1,10 @@
 # Project Usage Feedback
 
-此目录保存各外部项目使用 AI CTO System 时产生的、经过授权和脱敏的工作方式反馈。
+此目录保存各外部项目使用 AI CTO System 时产生的、经过授权和脱敏的工作方式反馈与经验复盘。
 
-## 目录约定
+## 提取与沉淀方式
 
-```text
-<project-id>/PROJECT_USAGE_FEEDBACK.md
-```
-
-每个项目默认维护一份主记录。记录模板见 [`templates/PROJECT_USAGE_FEEDBACK_TEMPLATE.md`](../../templates/PROJECT_USAGE_FEEDBACK_TEMPLATE.md)，同步规则见 [`docs/governance/PROJECT_USAGE_FEEDBACK_SYNC_STANDARD.md`](../../docs/governance/PROJECT_USAGE_FEEDBACK_SYNC_STANDARD.md)。
+可通过确定性命令 `node bin/ai-cto.mjs distill <target-repo>` 从项目记忆中自动脱敏提取规则草稿，参考 [04 · 存量接管与运维复盘](../../docs/04-ONBOARDING_AND_OPS.md) 与 [经验卡模板](../../templates/KNOWLEDGE_CARD_TEMPLATE.md)。
 
 ## 边界
 

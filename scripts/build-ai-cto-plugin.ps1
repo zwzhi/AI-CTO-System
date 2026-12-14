@@ -43,77 +43,42 @@ function Copy-WhitelistedPath {
   Copy-Item -LiteralPath $source -Destination $destination -Recurse -Force
 }
 
-function Copy-WhitelistedDirectoryWithoutPrivateRecord {
-  param(
-    [Parameter(Mandatory = $true)][string]$RepositoryRoot,
-    [Parameter(Mandatory = $true)][string]$StagingRoot,
-    [Parameter(Mandatory = $true)][string]$RelativeDirectory
-  )
-
-  $sourceRoot = Join-Path $RepositoryRoot $RelativeDirectory
-  if (-not (Test-Path -LiteralPath $sourceRoot -PathType Container)) {
-    throw "Required Plugin directory is missing: $RelativeDirectory"
-  }
-
-  $excludedFiles = @('AI_MATRIX_EXTERNAL_PROJECT_RECORD.md', 'SELF_EVOLUTION_REAL_PROJECT_FEEDBACK_EVIDENCE.md')
-  foreach ($sourceFile in Get-ChildItem -LiteralPath $sourceRoot -Recurse -File -Force) {
-    if ($excludedFiles -contains $sourceFile.Name) {
-      continue
-    }
-    $relativeFile = $sourceFile.FullName.Substring($RepositoryRoot.Length).TrimStart([char]92)
-    $destination = Join-Path $StagingRoot $relativeFile
-    $destinationParent = Split-Path -Parent $destination
-    if (-not (Test-Path -LiteralPath $destinationParent)) {
-      New-Item -ItemType Directory -Path $destinationParent -Force | Out-Null
-    }
-    Copy-Item -LiteralPath $sourceFile.FullName -Destination $destination -Force
-  }
-}
-
 function Assert-PackageSafe {
   param([Parameter(Mandatory = $true)][string]$PackageRoot)
 
   $forbiddenNames = @(
     'memory', 'projects', 'runtime', 'self-evolution', 'optimization-execution',
-    'tests', 'hooks', 'custom-agents', '.git', '.worktrees', '.superpowers'
+    'tests', 'scripts', 'hooks', 'custom-agents', '.git', '.worktrees', '.superpowers'
   )
   $forbiddenDirectories = @(Get-ChildItem -LiteralPath $PackageRoot -Recurse -Directory -Force | Where-Object { $forbiddenNames -contains $_.Name })
   if ($forbiddenDirectories.Count -gt 0) {
     throw ('Forbidden Plugin directories found: ' + (($forbiddenDirectories | Select-Object -ExpandProperty FullName) -join ', '))
   }
 
-  $forbiddenFiles = @(
-    (Join-Path $PackageRoot 'docs\DEVELOPMENT_PROGRESS.md'),
-    (Join-Path $PackageRoot 'docs\portfolio\AI_MATRIX_EXTERNAL_PROJECT_RECORD.md'),
-    (Join-Path $PackageRoot 'docs\evolution\SELF_EVOLUTION_REAL_PROJECT_FEEDBACK_EVIDENCE.md')
+  $forbiddenMarkers = @(
+    ('D:' + [char]92 + 'AI Project'),
+    ('D:' + [char]47 + 'AI Project'),
+    ('C:' + [char]92 + 'Users' + [char]92),
+    ('C:' + [char]47 + 'Users' + [char]47),
+    ('wuxistar' + '.com'),
+    ('101.' + '35.')
   )
-  foreach ($file in $forbiddenFiles) {
-    if (Test-Path -LiteralPath $file) {
-      throw "Forbidden Plugin file found: $file"
-    }
-  }
 
   foreach ($file in Get-ChildItem -LiteralPath $PackageRoot -Recurse -File -Force) {
     $content = Get-Content -LiteralPath $file.FullName -Raw -ErrorAction SilentlyContinue
     if ($null -eq $content) {
       continue
     }
-    $markers = @(
-      ('D:' + [char]92 + 'AI Project' + [char]92 + 'AI-CTO-System'),
-      ('D:' + [char]47 + 'AI Project' + [char]47 + 'AI-CTO-System'),
-      ('C:' + [char]92 + 'Users' + [char]92),
-      ('C:' + [char]47 + 'Users' + [char]47)
-    )
-    foreach ($marker in $markers) {
+    foreach ($marker in $forbiddenMarkers) {
       if ($content.Contains($marker)) {
-        throw "Developer-specific path found in Plugin file: $($file.FullName)"
+        throw "Forbidden private/local marker ($marker) found in Plugin file: $($file.FullName)"
       }
     }
   }
 }
 
 $repositoryRoot = Get-NormalizedPath (Split-Path -Parent $PSScriptRoot)
-$version = '2.1.2'
+$version = '3.0.0'
 $packageName = "ai-cto-system-v$version"
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
   $OutputPath = Join-Path (Join-Path (Split-Path -Parent $repositoryRoot) 'dist') "$packageName.zip"
@@ -131,7 +96,7 @@ if ((Test-Path -LiteralPath $OutputPath) -and -not $Force) {
 try {
   New-Item -ItemType Directory -Path $packageRoot -Force | Out-Null
 
-  $files = @('LICENSE', 'README.md', 'SKILL.md', 'docs\GETTING_STARTED.md', 'capabilities\README.md', 'evaluations\project_usage\README.md')
+  $files = @('LICENSE', 'README.md', 'SKILL.md', 'package.json', 'evaluations\project_usage\README.md')
   foreach ($file in $files) {
     Copy-WhitelistedPath -RepositoryRoot $repositoryRoot -StagingRoot $packageRoot -RelativePath $file
   }
@@ -139,29 +104,15 @@ try {
   $directories = @(
     '.codex-plugin',
     'skills\ai-cto-system',
+    'bin',
+    'lib',
+    'docs',
     'templates',
-    'docs\strategy',
-    'docs\architecture',
-    'docs\governance',
-    'docs\intent',
-    'docs\protocol',
-    'docs\evaluation',
-    'docs\research',
-    'docs\design',
-    'docs\development',
-    'docs\testing',
-    'docs\release',
-    'docs\delivery',
-    'docs\capability',
-    'docs\knowledge',
-    'docs\onboarding',
-    'docs\maintenance'
+    'knowledge_base'
   )
   foreach ($directory in $directories) {
     Copy-WhitelistedPath -RepositoryRoot $repositoryRoot -StagingRoot $packageRoot -RelativePath $directory
   }
-  Copy-WhitelistedDirectoryWithoutPrivateRecord -RepositoryRoot $repositoryRoot -StagingRoot $packageRoot -RelativeDirectory 'docs\portfolio'
-  Copy-WhitelistedDirectoryWithoutPrivateRecord -RepositoryRoot $repositoryRoot -StagingRoot $packageRoot -RelativeDirectory 'docs\evolution'
 
   Assert-PackageSafe -PackageRoot $packageRoot
   if (-not (Test-Path -LiteralPath $outputParent)) {

@@ -1,23 +1,21 @@
-# AI CTO Knowledge Base
+# 实战架构与避坑知识库（Knowledge Base）
 
-`knowledge_base/` 是 AI CTO System 治理知识资产的权威目录。知识进入本目录前，必须完成分类、Evidence 标注、可信度判断、质量评估和生命周期登记；目录中存在文件不等于该知识已经允许复用。
+> 本知识库采用扁平高信噪比结构，只收录经真实项目踩坑验证、且已严格脱敏的工程规则。
 
-目录分类：
+## 演进规则（两级轻量制）
 
-- `project_experience/`：项目经验
-- `architecture_patterns/`：架构模式
-- `engineering_patterns/`：工程模式
-- `agent_patterns/`：Agent 设计模式
-- `prompt_patterns/`：Prompt 经验
-- `bug_solutions/`：Bug 解决方案
-- `decisions/`：决策经验
-- `failures/`：失败经验
-- `business_insights/`：业务洞察
+- **`CANDIDATE`**：来自单次项目复盘或 `node bin/ai-cto.mjs distill` 提取的初步规则；
+- **`VERIFIED`**：在 2 个及以上独立项目或真实生产发布周期中验证有效，可作为立项与评审默认防线。
 
-元数据目录：
+## 卡片索引
 
-- `knowledge_registry/`：Knowledge Registry 索引与审计元数据，不属于第十种 Knowledge Type
-
-历史目录 `memory/knowledge_base/` 是 Legacy Capture Area，不再接收新的权威 `ACTIVE` Knowledge。历史内容未来必须经过受控提取、验证和注册后，才能迁移到本目录。
-
-本阶段只建立治理结构，不创建真实知识条目，不实现 Agent、RAG、向量数据库或自动检索。
+| ID | 分类 | 状态 | 适用场景 | 卡片 |
+|---|---|---|---|---|
+| `KN-ARCH-001` | `ARCH` | `VERIFIED` | 多项目共享服务器 / 共享数据库容器 | [共享单机与数据库隔离红线](./KN-ARCH-001-shared-server-and-db-isolation.md) |
+| `KN-ARCH-002` | `ARCH` | `VERIFIED` | 外部消息卡片 / 定时批处理 / 低代码集成流 | [不可撤回通知与批处理爆炸半径控制](./KN-ARCH-002-notification-and-workflow-blast-radius.md) |
+| `KN-DATA-001` | `DATA` | `VERIFIED` | 分页列表接口 / 实时 SSE 刷新前端 | [唯一键兜底分页与静默刷新](./KN-DATA-001-deterministic-pagination-and-silent-refresh.md) |
+| `KN-DATA-002` | `DATA` | `VERIFIED` | 无预发环境 / 迁移历史漂移的生产库 | [生产库 Schema 变更与事务回滚测试](./KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md) |
+| `KN-QUAL-001` | `QUAL` | `VERIFIED` | Bug 修复回归 / 构建发版上线 | [旧构建对照组复现与发版四项硬读回](./KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md) |
+| `KN-SEC-001` | `SEC` | `VERIFIED` | 凭据管理 / 员工与业务数据排障 | [凭据零入库与日志 PII 最小化](./KN-SEC-001-zero-secret-and-pii-minimization.md) |
+| `KN-ENV-001` | `ENV` | `VERIFIED` | Windows 中文用户目录 / 双 Shell / Git 换行符 | [Windows 中文环境与双 Shell 兼容铁律](./KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md) |
+| `KN-AI-001` | `AI` | `VERIFIED` | AI 辅助决策边界 / >3000 行巨石模块修改 | [AI 建议权隔离与巨石模块改动守则](./KN-AI-001-advisory-ai-boundary-and-monolith-modification.md) |

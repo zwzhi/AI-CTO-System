@@ -1,0 +1,76 @@
+[CmdletBinding()]
+param()
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+function Assert-True {
+  param([Parameter(Mandatory = $true)][bool]$Condition, [Parameter(Mandatory = $true)][string]$Message)
+  if (-not $Condition) { throw $Message }
+}
+
+$root = Split-Path -Parent $PSScriptRoot
+
+$requiredFiles = @(
+  'docs\00-CONSTITUTION_AND_ROUTING.md',
+  'docs\01-TECH_DECISION_AND_FRAMING.md',
+  'docs\02-ARCHITECTURE_PLAYBOOK.md',
+  'docs\03-QUALITY_AND_DELIVERY.md',
+  'docs\04-ONBOARDING_AND_OPS.md',
+  'docs\GETTING_STARTED.md',
+  'docs\adr\ADR-0001-GOVERNANCE-HOST-SEPARATION.md',
+  'docs\adr\ADR-0002-TIERED-EVIDENCE-DRIVEN-CTO.md',
+  'docs\adr\ADR-0003-V3-DISTILLATION-AND-PROBE-CLI.md',
+  'templates\AGENTS_TEMPLATE.md',
+  'templates\PROJECT_STATE_TEMPLATE.md',
+  'templates\PROJECT_MEMORY_TEMPLATE.md',
+  'templates\ADR_TEMPLATE.md',
+  'templates\KNOWLEDGE_CARD_TEMPLATE.md',
+  'knowledge_base\README.md',
+  'knowledge_base\KN-ARCH-001-shared-server-and-db-isolation.md',
+  'knowledge_base\KN-ARCH-002-notification-and-workflow-blast-radius.md',
+  'knowledge_base\KN-DATA-001-deterministic-pagination-and-silent-refresh.md',
+  'knowledge_base\KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md',
+  'knowledge_base\KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md',
+  'knowledge_base\KN-SEC-001-zero-secret-and-pii-minimization.md',
+  'knowledge_base\KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md',
+  'knowledge_base\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md'
+)
+
+foreach ($rel in $requiredFiles) {
+  Assert-True (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf) "Missing required v3.0 file: $rel"
+}
+
+$brainFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'memory\user_brain') -Filter '*.md' -File)
+Assert-True ($brainFiles.Count -eq 5) 'Expected 5 user_brain markdown files.'
+foreach ($bf in $brainFiles) {
+  $text = Get-Content -LiteralPath $bf.FullName -Raw -Encoding UTF8
+  Assert-True (-not $text.Contains('TODO')) "User brain file must not contain TODO: $($bf.Name)"
+}
+
+$forbiddenMarkers = @(
+  ('wuxistar' + '.com'),
+  ('101.' + '35.'),
+  ('D:' + [char]92 + 'AI Project'),
+  ('C:' + [char]92 + 'Users' + [char]92)
+)
+
+$mdFiles = @(Get-ChildItem -LiteralPath $root -Recurse -Filter '*.md' -File | Where-Object {
+  $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\\.worktrees\\'
+})
+
+$linkRegex = [regex]'\[[^\]]+\]\(([^)#\s]+)(?:#[^)]*)?\)'
+foreach ($md in $mdFiles) {
+  $content = Get-Content -LiteralPath $md.FullName -Raw -Encoding UTF8
+  foreach ($marker in $forbiddenMarkers) {
+    Assert-True (-not $content.Contains($marker)) "Forbidden private/local marker ($marker) found in $($md.FullName)"
+  }
+  foreach ($m in $linkRegex.Matches($content)) {
+    $target = $m.Groups[1].Value
+    if ($target -match '^(https?|mailto|customization):') { continue }
+    $resolved = [System.IO.Path]::GetFullPath((Join-Path $md.DirectoryName $target))
+    Assert-True (Test-Path -LiteralPath $resolved) "Broken relative link '$target' in $($md.FullName)"
+  }
+}
+
+Write-Output 'PASS: v3.0 playbooks, templates, user_brain, knowledge cards, and links are valid.'

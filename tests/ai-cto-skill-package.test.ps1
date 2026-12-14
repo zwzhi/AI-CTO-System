@@ -73,8 +73,11 @@ Assert-Contains $skillText 'AI_CTO_SYSTEM_ROOT' 'Portable authority-root configu
 Assert-Contains $skillText 'NOT_AVAILABLE' 'Missing authority roots must fail honestly.'
 Assert-Contains $skillText 'Never hard-code a developer''s local path' 'Machine-specific authority paths must be prohibited.'
 Assert-True (-not $skillText.Contains('D:\AI Project\AI-CTO-System')) 'The Skill must not contain the original developer-specific authority path.'
-Assert-Contains $skillText 'IDEA_INTAKE_PROTOCOL.md' 'New-project route must be present.'
-Assert-Contains $skillText 'PROJECT_ONBOARDING_PROTOCOL.md' 'Existing-project route must be present.'
+Assert-Contains $skillText 'docs/00-CONSTITUTION_AND_ROUTING.md' 'Constitution playbook route must be present.'
+Assert-Contains $skillText 'docs/01-TECH_DECISION_AND_FRAMING.md' 'Tech decision route must be present.'
+Assert-Contains $skillText 'docs/04-ONBOARDING_AND_OPS.md' 'Onboarding playbook route must be present.'
+Assert-Contains $skillText 'IDEA_INTAKE_PROTOCOL' 'New-project route must be present.'
+Assert-Contains $skillText 'PROJECT_ONBOARDING_PROTOCOL' 'Existing-project route must be present.'
 Assert-Contains $metadataText 'allow_implicit_invocation: true' 'Implicit invocation must be enabled.'
 Assert-Contains $metadataText 'Automatically classify this request' 'The default prompt must describe implicit classification.'
 Assert-True ($skillText.Length -lt 12000) 'Gateway must remain thin.'
@@ -85,7 +88,7 @@ Assert-Contains $skillText 'PROJECT_STATE.md' 'Continuation must use the target 
 Assert-Contains $skillText 'PROJECT_MEMORY.md' 'Continuation must use the target project memory.'
 Assert-Contains $skillText 'Current result' 'Governed responses must report the current result.'
 Assert-Contains $skillText 'Unique next action' 'Governed responses must report one next action.'
-Assert-True (Test-Path -LiteralPath (Join-Path $repoRoot 'docs\intent\AI_CTO_AUTO_INTERVENTION_STANDARD.md')) 'The automatic-intervention standard must exist.'
+Assert-True (Test-Path -LiteralPath (Join-Path $repoRoot 'docs\00-CONSTITUTION_AND_ROUTING.md')) 'The v3.0 constitution playbook must exist.'
 
 $env:PYTHONUTF8 = '1'
 & python $quickValidate $skillRoot

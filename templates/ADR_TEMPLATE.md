@@ -1,21 +1,27 @@
-# ADR-XXXX：决策标题
+# ADR-XXXX：{{DECISION_TITLE}}
 
-- 状态：提议
-- 日期：YYYY-MM-DD
-- 决策者：
+- **状态：** Proposed / Accepted / Superseded
+- **日期：** `{{DATE}}`
+- **决策等级：** One-Way Door（单向门）
 
-## 背景
+## 1. 背景与要解决的问题
 
-## 决策
+{{CONTEXT_AND_PROBLEM}}
 
-## 选择理由
+## 2. 三方案权衡
 
-## 替代方案
+| 方案 | 优点 | 代价与风险 | 为什么选 / 不选 |
+|---|---|---|---|
+| A：现成工具 / 轻量替代 | | | |
+| B：开源二次开发 | | | |
+| C：自研方案 | | | |
 
-## 后果
+## 3. 决策内容
 
-### 正面影响
+{{DECISION_DETAILS}}
 
-### 负面影响与风险
+## 4. 事前验尸（Pre-Mortem）与退出策略
 
-## 后续行动
+- **最可能的失效场景**：{{FAILURE_MODE}}
+- **前置防线**：{{SAFEGUARDS}}
+- **回滚 / 退出代价**：{{EXIT_STRATEGY}}

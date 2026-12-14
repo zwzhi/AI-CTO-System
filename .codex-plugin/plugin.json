@@ -1,21 +1,21 @@
 {
   "name": "ai-cto-system",
-  "version": "2.1.2",
-  "description": "Governed AI CTO project-work entry for Codex",
+  "version": "3.0.0",
+  "description": "Principal Architect & Quality Gatekeeper entry for Codex, Antigravity, and ZCode",
   "author": {
     "name": "AI CTO System"
   },
   "skills": "./skills/",
   "interface": {
     "displayName": "AI CTO System",
-    "shortDescription": "Governed project work in Codex",
-    "longDescription": "Mission-aligned project analysis, engineering governance and evidence-driven continuity for Codex.",
+    "shortDescription": "Pragmatic AI CTO & Architecture Probe",
+    "longDescription": "High-signal CTO decision playbooks, tiered architecture baselines, falsifiable quality gates, and zero-dependency inspection CLI.",
     "category": "Productivity",
     "developerName": "AI CTO System",
     "defaultPrompt": [
-      "Analyze this new project idea before coding.",
-      "Continue this project from its current state and evidence.",
-      "Review this change with the appropriate project gates."
+      "Analyze this new project idea with 3-option trade-offs and pre-mortem before coding.",
+      "Inspect and onboard this existing repository read-only without modifying business code.",
+      "Review this change with falsifiable verification and delivery gates."
     ],
     "capabilities": [
       "Skill"
