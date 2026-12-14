@@ -20,6 +20,16 @@ jobs:
         with:
           node-version: '24'
       - run: npm test
+      - name: Test POSIX bash installer (Claude / Cursor / Codex / ZCode / AGY)
+        run: |
+          TMP_CI="$(mktemp -d)"
+          trap 'rm -rf "$TMP_CI"' EXIT
+          bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" | grep -q "ALREADY_INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" --remove | grep -q "REMOVED"
+          bash scripts/install-ai-cto-skill.sh --host cursor --skill-root "$TMP_CI/cursor-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host antigravity --plugin-root "$TMP_CI/agy-plugin" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host antigravity --plugin-root "$TMP_CI/agy-plugin" --remove | grep -q "REMOVED"
 
   windows-full-suite:
     name: Windows Full Suite (Node 24 + PowerShell)
@@ -32,6 +42,16 @@ jobs:
         with:
           node-version: '24'
       - run: npm test
+      - name: Test POSIX bash installer (Claude / Cursor / Codex / ZCode / AGY)
+        run: |
+          TMP_CI="$(mktemp -d)"
+          trap 'rm -rf "$TMP_CI"' EXIT
+          bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" | grep -q "ALREADY_INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" --remove | grep -q "REMOVED"
+          bash scripts/install-ai-cto-skill.sh --host cursor --skill-root "$TMP_CI/cursor-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host antigravity --plugin-root "$TMP_CI/agy-plugin" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host antigravity --plugin-root "$TMP_CI/agy-plugin" --remove | grep -q "REMOVED"
       - name: Playbook coverage & bilingual 1:1 parity
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/ai-cto-playbook-coverage.test.ps1

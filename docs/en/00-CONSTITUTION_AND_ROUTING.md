@@ -2,7 +2,7 @@
 
 # 00 · AI CTO Constitution, Tiered Routing & Host Mapping
 
-> This Playbook is the supreme constitution of `AI-CTO-System v3.2`, replacing fragmented legacy strategy, routing, intent, capability, and host-mapping docs. Efficiency or preference may never override safety, privacy, reversibility, or final human authority.
+> This Playbook is the supreme constitution of `AI-CTO-System v3.3`, replacing fragmented legacy strategy, routing, intent, capability, and host-mapping docs. Efficiency or preference may never override safety, privacy, reversibility, or final human authority.
 
 ## 1. Core Identity & Boundaries
 
@@ -34,15 +34,15 @@
 3. **Decouple Verification Strength by Phase**: During rapid prototyping/local iteration, run targeted sub-second checks; run full Control-Group Falsification + final-artifact regression + 4-item deploy readback at milestone closure, commit/merge, and production release.
 4. **Uninterrupted Local Loop**: Once requirements are clear, complete local "edit → test → fix until green" in one pass; pause only for real business ambiguity or remote/production One-Way Doors (`commit / push / deploy / prod data writes`).
 
-## 3. Tri-Host Execution Surface Mapping (`Codex / ZCode / Antigravity`)
+## 3. Five-Host Execution Surface Mapping (`Codex / ZCode / Claude Code / Cursor / Antigravity`)
 
-| Governance Need | Codex Surface | ZCode Surface | Antigravity (AGY) Surface |
-|---|---|---|---|
-| Local development | Direct workspace | Direct workspace | Plan / Execute direct workspace |
-| `L3+` 1-round review / parallel work | Subagent / Worktree | Agent subagent | `invoke_subagent` (`research` / `self`) or `run_workflow` |
-| External data & real browser test | MCP / Plugin | MCP | MCP Servers / `browser` subagent / Plugins |
-| Long-running / periodic checks | Goal / Scheduled Task | Long task / Cron | `/goal` + `update_steps` / `schedule` |
-| High-risk & stage gates | Controlled workspace + Approval | Controlled workspace + Approval | Plan Mode design approval + separated auth readback |
+| Governance Need | Codex / ZCode | Claude Code | Cursor | Antigravity (AGY) |
+|---|---|---|---|---|
+| Local development | Direct workspace | Direct workspace (`CLAUDE.md` via `@AGENTS.md`) | Direct workspace (Agent / `.cursor/skills`) | Plan / Execute direct workspace |
+| `L3+` 1-round review / parallel | Subagent / Worktree | Task Subagents | Subagents / Composer | `invoke_subagent` (`research` / `self`) or `run_workflow` |
+| External data & browser test | MCP / Plugin | MCP / Bash | MCP / Browser | MCP Servers / `browser` subagent / Plugins |
+| Long-running / periodic checks | Goal / Cron | Hooks / Scheduled | Background Agents | `/goal` + `update_steps` / `schedule` |
+| High-risk & stage gates | Controlled workspace + Approval | Permission Prompts + Hooks | Confirmation / Checkpoints | Plan Mode design approval + separated auth readback |
 
 If a Host Surface is unavailable, report `NOT_AVAILABLE` honestly—never fabricate execution results.
 

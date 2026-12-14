@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-  [ValidateSet('codex', 'zcode', 'antigravity')]
+  [ValidateSet('codex', 'zcode', 'claude', 'cursor', 'antigravity', 'all')]
   [string]$TargetHost = 'codex',
   [string]$SkillRoot = '',
   [string]$PluginRoot = '',
@@ -76,6 +76,25 @@ try {
 
   if (-not (Test-PathInside $source $repositoryRoot)) {
     throw 'Canonical Skill source escaped the repository root.'
+  }
+
+  if ($TargetHost -eq 'all') {
+    if (-not [string]::IsNullOrWhiteSpace($SkillRoot) -or -not [string]::IsNullOrWhiteSpace($PluginRoot)) {
+      throw '-TargetHost all cannot be combined with custom -SkillRoot or -PluginRoot.'
+    }
+    foreach ($h in @('antigravity', 'codex', 'zcode', 'claude', 'cursor')) {
+      Write-Output "=== HOST: $h ==="
+      if ($Remove) {
+        & $PSCommandPath -TargetHost $h -Remove
+      }
+      else {
+        & $PSCommandPath -TargetHost $h
+      }
+      if ($LASTEXITCODE -ne 0) {
+        throw "Installer failed for host '$h' with exit code $LASTEXITCODE."
+      }
+    }
+    exit 0
   }
 
   $skillFile = Join-Path $source 'SKILL.md'
@@ -232,8 +251,8 @@ try {
     $manifestObj = [ordered]@{
       name = 'ai-cto-system'
       displayName = 'AI CTO System'
-      version = '3.2.0'
-      description = 'Governed AI CTO project-work entry for Antigravity, Codex, and ZCode.'
+      version = '3.3.0'
+      description = 'Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
       author = [ordered]@{
         name = 'AI CTO System'
       }
@@ -264,7 +283,7 @@ try {
       canonicalSkillSource = $source
       skillSha256 = $sourceSkillHash
       metadataSha256 = $sourceMetaHash
-      version = '3.2.0'
+      version = '3.3.0'
     }
     $markerJson = ($markerObj | ConvertTo-Json -Depth 4) + "`n"
     Write-Utf8NoBom -Path $sourceMarkerPath -Content $markerJson
@@ -285,11 +304,11 @@ try {
   }
 
   if ([string]::IsNullOrWhiteSpace($SkillRoot)) {
-    if ($TargetHost -eq 'zcode') {
-      $SkillRoot = Join-Path $env:USERPROFILE '.zcode\skills'
-    }
-    else {
-      $SkillRoot = Join-Path $env:USERPROFILE '.codex\skills'
+    switch ($TargetHost) {
+      'zcode'  { $SkillRoot = Join-Path $env:USERPROFILE '.zcode\skills' }
+      'claude' { $SkillRoot = Join-Path $env:USERPROFILE '.claude\skills' }
+      'cursor' { $SkillRoot = Join-Path $env:USERPROFILE '.cursor\skills' }
+      default  { $SkillRoot = Join-Path $env:USERPROFILE '.codex\skills' }
     }
   }
 

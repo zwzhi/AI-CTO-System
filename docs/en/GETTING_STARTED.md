@@ -1,32 +1,34 @@
 > **Language / 语言**: [简体中文](../GETTING_STARTED.md) | English
 
-# AI CTO System v3.2: Installation & Getting Started
+# AI CTO System v3.3: Installation & Getting Started
 
-This guide targets developers using **Antigravity (AGY)**, **Codex App / CLI / IDE**, or **ZCode**. `v3.2.0` consists of a **Thin Gateway Skill + 5 CTO Playbooks + Zero-Dependency Architecture Probe CLI (`bin/ai-cto.mjs`)**, requiring no background daemon or third-party dependencies.
+This guide targets developers using **Antigravity (AGY)**, **Claude Code**, **Cursor**, **Codex App / CLI / IDE**, or **ZCode**. `v3.3.0` consists of a **Thin Gateway Skill + 5 CTO Playbooks + Zero-Dependency Architecture Probe CLI (`bin/ai-cto.mjs`, `--lang zh|en`)**, requiring no background daemon or third-party dependencies.
 
 ## 1. Requirements
 
 - Node.js `>= 22` (Node 24+ recommended) and Git (`bin/ai-cto.mjs` is cross-platform);
-- Windows PowerShell 5.1+ for the `.ps1` installer/packager scripts (macOS/Linux users can run the Node CLI directly and symlink `skills/ai-cto-system` via `ln -s`);
-- One of Antigravity, Codex, or ZCode;
+- Windows PowerShell 5.1+ (`scripts/install-ai-cto-skill.ps1`) or macOS / Linux Bash (`scripts/install-ai-cto-skill.sh`);
+- One of Antigravity, Claude Code, Cursor, Codex, or ZCode;
 - Clone this repository to your local workspace.
 
 ## 2. Host Installation
 
-### Option A: Antigravity (AGY) Thin Plugin
+### Option A: Windows PowerShell (One-Liner `all` or Per-Host)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost antigravity
+# Install for all 5 hosts at once (Antigravity + Claude Code + Cursor + Codex + ZCode)
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost all
+
+# Or target a single host: antigravity | claude | cursor | codex | zcode
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost claude
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost cursor
 ```
 
-Creates the plugin manifest, `.antigravity-source.json` provenance binding, and synced `SKILL.md` under `~/.gemini/config/plugins/ai-cto-system` (excluding `docs/` and private `memory/`).
+### Option B: macOS / Linux Bash
 
-### Option B: Codex / ZCode (NTFS Junction)
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost codex
-# or
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost zcode
+```bash
+# Install for all 5 hosts, or pass --host antigravity|claude|cursor|codex|zcode
+bash ./scripts/install-ai-cto-skill.sh --host all
 ```
 
 ### Option C: Set Environment Variable (Required Across Projects)
@@ -43,8 +45,8 @@ Point user-level `AI_CTO_SYSTEM_ROOT` to your cloned repository root:
 # 1. Read-only inspection of any project (--json / --top 10)
 node bin/ai-cto.mjs inspect /path/to/target-repo
 
-# 2. Scaffold governance docs (S/M/L, --lang zh|en, --dry-run; never overwrites existing files)
-node bin/ai-cto.mjs init /path/to/target-repo --tier M --lang en
+# 2. Scaffold governance docs (S/M/L, --lang zh|en, --with-claude-md, --dry-run; never overwrites existing files)
+node bin/ai-cto.mjs init /path/to/target-repo --tier M --lang en --with-claude-md
 
 # 3. Static gate check (design / delivery / handoff; exit 0=PASS, 1=BLOCKED)
 node bin/ai-cto.mjs gate /path/to/target-repo --stage delivery

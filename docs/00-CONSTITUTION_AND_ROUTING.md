@@ -2,7 +2,7 @@
 
 # 00 · AI CTO 宪法、分级路由与宿主映射
 
-> 本手册是 `AI-CTO-System v3.2` 的总纲，取代旧版分散的战略、路由、意图、能力与宿主映射文档。任何执行均不得以效率或偏好绕过安全、隐私、可逆性与人类最终拍板权。
+> 本手册是 `AI-CTO-System v3.3` 的总纲，取代旧版分散的战略、路由、意图、能力与宿主映射文档。任何执行均不得以效率或偏好绕过安全、隐私、可逆性与人类最终拍板权。
 
 ## 1. 核心定位与边界
 
@@ -34,15 +34,15 @@
 3. **验证强度按阶段解耦**：原型打样期 / 本地连续微调只跑改动点秒级验证；里程碑收口 / 提交合并 / 生产发版前集中跑完整对照组证伪 + 最终产物全链回归 + 发版四项硬读回。
 4. **本地闭环免打扰**：需求明确后，本地“写代码 → 跑测试 → 修报错至全绿”一气呵成再汇报；仅在关键业务歧义或触碰远端/生产单向门（`commit / push / deploy / 生产写操作`）时精准刹车等待授权。
 
-## 3. 三宿主执行面映射（Codex / ZCode / Antigravity）
+## 3. 五宿主执行面映射（Codex / ZCode / Claude Code / Cursor / Antigravity）
 
-| 治理需求 | Codex Surface | ZCode Surface | Antigravity (AGY) Surface |
-|---|---|---|---|
-| 局部开发 | 直接工作区 | 直接工作区 | Plan / Execute 直接工作区 |
-| L3+ 实现前复审 / 并行任务 | Subagent / Worktree | Agent 子代理 | `invoke_subagent`（`research` / `self`）或 `run_workflow` |
-| 外部数据与浏览器实测 | MCP / Plugin | MCP | MCP Servers / `browser` 子代理 / Plugins |
-| 长任务 / 定期巡检 | Goal / Scheduled Task | 长任务 / Cron | `/goal` + `update_steps` / `schedule` |
-| 高风险与阶段门禁 | 受控工作区 + Approval | 受控工作区 + Approval | Plan Mode 设计确认 + 分离授权读回 |
+| 治理需求 | Codex / ZCode | Claude Code | Cursor | Antigravity (AGY) |
+|---|---|---|---|---|
+| 局部开发 | 直接工作区 | 直接工作区（`CLAUDE.md` 可 `@AGENTS.md`） | 直接工作区（Agent / `.cursor/skills`） | Plan / Execute 直接工作区 |
+| `L3+` 1 轮复审 / 并行 | Subagent / Worktree | Task Subagents | Subagents / Composer | `invoke_subagent`（`research` / `self`）或 `run_workflow` |
+| 外部数据与浏览器实测 | MCP / Plugin | MCP / Bash | MCP / Browser | MCP Servers / `browser` 子代理 / Plugins |
+| 长任务 / 定期巡检 | Goal / Cron | Hooks / Scheduled | Background Agents | `/goal` + `update_steps` / `schedule` |
+| 高风险与阶段门禁 | 受控工作区 + Approval | Permission Prompts + Hooks | Confirmation / Checkpoints | Plan Mode 设计确认 + 分离授权读回 |
 
 Host Surface 不可用时如实报告 `NOT_AVAILABLE`，严禁虚构执行结果。
 

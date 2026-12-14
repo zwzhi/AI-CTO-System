@@ -2,9 +2,14 @@
 
 # AI CTO System
 
-> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Codex / ZCode** with zero third-party runtime dependencies (`v3.2.0`).
+[![CI](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml/badge.svg)](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/zwzhi/AI-CTO-System?color=blue)](https://github.com/zwzhi/AI-CTO-System/releases)
+[![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-**Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
+> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.3.0`).
+
+**Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
 
 ---
 
@@ -86,20 +91,23 @@ See [04 · Onboarding & Ops](./docs/en/04-ONBOARDING_AND_OPS.md) and [AGENTS_EN.
 
 ## 3-Minute Quick Start
 
-> **Platform Boundary**: `bin/ai-cto.mjs` is cross-platform Node.js (`>=22`); `.ps1` installer/packager scripts target **Windows PowerShell** (macOS/Linux users can run the Node CLI directly and symlink `skills/ai-cto-system` via `ln -s`).
+> **Cross-Platform Installers**: Supports **Windows PowerShell** (`install-ai-cto-skill.ps1`) and **macOS / Linux Bash** (`install-ai-cto-skill.sh`), using zero-duplication symlinks/Junctions or provenance-bound thin plugins.
 
 ```powershell
-# Antigravity (AGY) thin plugin
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost antigravity
+# Windows PowerShell: install for all 5 hosts at once, or pick a specific host
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost all
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost claude
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost cursor
+```
 
-# Codex / ZCode (NTFS Junction)
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost codex
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost zcode
+```bash
+# macOS / Linux Bash: install for all 5 hosts or a specific host
+bash ./scripts/install-ai-cto-skill.sh --host all
 ```
 
 ```bash
 node bin/ai-cto.mjs inspect /path/to/project
-node bin/ai-cto.mjs init /path/to/project --tier M --lang en
+node bin/ai-cto.mjs init /path/to/project --tier M --lang en --with-claude-md
 node bin/ai-cto.mjs gate /path/to/project --stage delivery
 node bin/ai-cto.mjs distill /path/to/project --lang en
 ```
@@ -110,6 +118,6 @@ See [Getting Started (EN)](./docs/en/GETTING_STARTED.md) for full setup and chat
 
 ## Versioning & License
 
-- **Current Sealed Version**: **`v3.2.0`** (Full bilingual `zh-CN` / `en` parity + `--lang zh|en` CLI).
+- **Current Sealed Version**: **`v3.3.0`** (Native **Claude Code / Cursor** adaptation, POSIX Bash installer, `--with-claude-md` bridge, GitHub Actions CI badges, and full `zh-CN` / `en` parity).
 - **Historical Archive**: `v2.1.2` full legacy governance docs & mock runtime preserved permanently via Git tag `v2.1.2`.
 - **License**: [Apache License 2.0](./LICENSE).

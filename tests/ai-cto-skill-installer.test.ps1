@@ -127,7 +127,7 @@ try {
   Assert-True (Test-Path -LiteralPath $agyManifestPath -PathType Leaf) 'AGY plugin.json must be created.'
   $agyManifest = Get-Content -LiteralPath $agyManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
   Assert-Equal $agyManifest.name 'ai-cto-system' 'AGY plugin name must be ai-cto-system.'
-  Assert-Equal $agyManifest.version '3.2.0' 'AGY plugin version must be 3.2.0.'
+  Assert-Equal $agyManifest.version '3.3.0' 'AGY plugin version must be 3.3.0.'
   Assert-Equal @($agyManifest.suggestedPrompts).Count 3 'AGY plugin must declare 3 suggestedPrompts.'
   $agyItem = Get-Item -LiteralPath $agySkillDest -Force
   Assert-True ($null -eq $agyItem.LinkType) 'AGY skill directory must be a real directory for LS plugin discovery.'
@@ -164,6 +164,16 @@ try {
   $agyConflictRollback = Invoke-Installer @('-TargetHost', 'antigravity', '-PluginRoot', $testPluginRoot, '-Remove')
   Assert-True ($agyConflictRollback.ExitCode -ne 0) 'AGY unverified rollback must fail.'
   Assert-True (Test-Path -LiteralPath $agySentinel) 'AGY unverified target must remain untouched.'
+
+  foreach ($h in @('claude', 'cursor')) {
+    $hRoot = Join-Path $testRoot "$h-skills"
+    New-Item -ItemType Directory -Path $hRoot -Force | Out-Null
+    $hInstall = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot)
+    Assert-Equal $hInstall.ExitCode 0 "$h installation must succeed."
+    Assert-JunctionTarget (Join-Path $hRoot 'ai-cto-system') $expectedSource
+    $hRemove = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot, '-Remove')
+    Assert-Equal $hRemove.ExitCode 0 "$h rollback must succeed."
+  }
 
   Write-Output 'PASS: AI CTO Skill installer is idempotent and conflict-safe.'
 }

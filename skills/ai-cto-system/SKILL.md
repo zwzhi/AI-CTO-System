@@ -3,7 +3,7 @@ name: ai-cto-system
 description: "Automatically use when a user presents a new product or AI project idea, asks to review or take over an existing project, requests a material feature, architecture, delivery, maintenance, or portfolio decision, or explicitly asks for AI CTO System. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill."
 ---
 
-# AI CTO System v3.2 Gateway
+# AI CTO System v3.3 Gateway
 
 Use this Skill as a thin, high-signal entry gateway into the AI CTO System (Principal Architect & Quality Gatekeeper). Keep the target project repository as the authority and load only the Playbook and context required for the current route.
 
@@ -109,4 +109,4 @@ When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over gu
 
 ## Host execution plane
 
-Treat the active host (`Codex App / CLI / IDE`, `ZCode`, or `Antigravity / AGY`) as the execution plane for models, files, shell, subagents, skills, MCP, and permissions, and `AI-CTO-System` as the governance and probe plane. Use `docs/00-CONSTITUTION_AND_ROUTING.md` to map host surfaces. If a host surface is unavailable, report `NOT_AVAILABLE` and never fabricate tool execution or runtime results.
+Treat the active host (`Codex App / CLI / IDE`, `ZCode`, `Claude Code`, `Cursor`, or `Antigravity / AGY`) as the execution plane for models, files, shell, subagents, skills, MCP, and permissions, and `AI-CTO-System` as the governance and probe plane. Use `docs/00-CONSTITUTION_AND_ROUTING.md` to map host surfaces. If a host surface is unavailable, report `NOT_AVAILABLE` and never fabricate tool execution or runtime results.

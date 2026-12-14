@@ -2,11 +2,16 @@
 
 # AI CTO System
 
-> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Codex / ZCode**，零第三方运行时依赖（`v3.1.0`）。
+[![CI](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml/badge.svg)](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/zwzhi/AI-CTO-System?color=blue)](https://github.com/zwzhi/AI-CTO-System/releases)
+[![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
+
+> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.3.0`）。
 >
 > *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI (`--lang zh|en`).*
 
-**定位与双平面分离（[ADR-0001](./docs/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md)）**：`AI-CTO-System` 是**治理、架构决策与确定性探针平面**；宿主 Agent（Antigravity / Codex / ZCode）是**执行平面**，负责模型推理、文件读写、Shell、子代理并发与浏览器实测。不另起后台守护进程，也不造第二套运行时状态机。
+**定位与双平面分离（[ADR-0001](./docs/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md)）**：`AI-CTO-System` 是**治理、架构决策与确定性探针平面**；宿主 Agent（Antigravity / Claude Code / Cursor / Codex / ZCode）是**执行平面**，负责模型推理、文件读写、Shell、子代理并发与浏览器实测。不另起后台守护进程，也不造第二套运行时状态机。
 
 ---
 
@@ -199,7 +204,7 @@ AI-CTO-System/
 ├── knowledge_base/                  # 8 张脱敏生产实战避坑卡（KN-*）
 ├── memory/user_brain/               # 5 份个人研发画像（分发插件时自动隔离）
 ├── evaluations/project_usage/       # 经授权的项目使用反馈归档边界说明
-├── scripts/                         # install-ai-cto-skill.ps1 / build-ai-cto-plugin.ps1
+├── scripts/                         # install-ai-cto-skill.ps1/.sh / build-ai-cto-plugin.ps1
 └── tests/                           # node:test CLI 单测 + 5 套 PowerShell 契约与打包边界测试
 ```
 
@@ -209,15 +214,20 @@ AI-CTO-System/
 
 ### 1. 安装到宿主
 
-> **平台边界**：`bin/ai-cto.mjs` 为跨平台零依赖 Node.js CLI（macOS / Linux / Windows 通用）；以下 `.ps1` 自动化安装与打包脚本面向 **Windows PowerShell**（macOS / Linux 用户可直接运行 Node CLI 并通过 `ln -s` 软链 `skills/ai-cto-system`）。
+> **跨平台支持**：支持 **Windows PowerShell**（`install-ai-cto-skill.ps1`）与 **macOS / Linux Bash**（`install-ai-cto-skill.sh`），均采用软链/Junction 或来源绑定薄插件，零重复副本。
 
 ```powershell
-# Antigravity (AGY) 原生薄插件（推荐 AGY 用户）
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost antigravity
+# Windows PowerShell：一键安装全部 5 个宿主（Antigravity / Claude Code / Cursor / Codex / ZCode）
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost all
 
-# Codex / ZCode（NTFS Junction）
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost codex
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost zcode
+# 或按需单装指定宿主（支持 antigravity / claude / cursor / codex / zcode）
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost claude
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost cursor
+```
+
+```bash
+# macOS / Linux Bash：一键安装全部 5 个宿主或指定宿主
+bash ./scripts/install-ai-cto-skill.sh --host all
 ```
 
 同时建议设置用户级环境变量 `AI_CTO_SYSTEM_ROOT` 指向本仓库根目录，详见 [安装与首次使用指南](./docs/GETTING_STARTED.md)。
@@ -228,7 +238,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -Tar
 # 只读体检任意项目（技术栈、>1500/3000 行巨石文件、密钥/SQL 泄露红线、治理新鲜度）
 node bin/ai-cto.mjs inspect /path/to/project
 
-# 按规模生成治理骨架（S 仅生成 AGENTS.md + .gitignore；M/L 补齐 STATE/MEMORY；--lang zh|en；永不覆盖已有文件）
+# 按规模生成治理骨架（S 仅生成 AGENTS.md + .gitignore；M/L 补齐 STATE/MEMORY；--lang zh|en；加 --with-claude-md 可生成 Claude Code 桥接入口）
 node bin/ai-cto.mjs init /path/to/project --tier M --lang zh
 
 # 设计 / 发版 / 交接前硬门禁检查（GATE_PASSED 返回 0，GATE_BLOCKED 返回 1）
@@ -249,6 +259,6 @@ node bin/ai-cto.mjs distill /path/to/project --lang zh
 
 ## 版本演进与许可证
 
-- **当前版本**：**`v3.2.0`**（全仓中英双语 `zh-CN` / `en` 镜像对齐 + `--lang zh|en` CLI 支持 + 主动经验捕手与四层进化边界）。
+- **当前版本**：**`v3.3.0`**（新增 **Claude Code / Cursor** 原生适配、POSIX Bash 安装器、`--with-claude-md` 桥接与 GitHub Actions 跨平台 CI 徽章；保持全仓中英双语 `zh-CN` / `en` 对齐）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。

@@ -1,6 +1,6 @@
 > **语言 / Language**: 简体中文 | [English](./AGENTS_EN.md)
 
-# AGENTS.md — AI-CTO-System v3.2 维护与封箱规则
+# AGENTS.md — AI-CTO-System v3.3 维护与封箱规则
 
 本文件适用于 `AI-CTO-System` 仓库自身。进入本仓库进行维护或演进时必须遵守：
 

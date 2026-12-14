@@ -10,8 +10,8 @@ Earlier versions attempted to build a self-contained Workflow/Agent/Capability r
 
 ## Decision
 1. `AI-CTO-System` focuses exclusively on being the **governance, architecture decision, and deterministic static probe plane**;
-2. Codex, ZCode, and Antigravity (AGY) act as the **execution plane**, handling model inference, file I/O, shell execution, subagent concurrency, and browser testing;
-3. The thin gateway `skills/ai-cto-system/SKILL.md` handles tri-host automatic intervention, opt-out first, and on-demand routing without duplicating the host execution engine.
+2. Codex, ZCode, Claude Code, Cursor, and Antigravity (AGY) act as the **execution plane**, handling model inference, file I/O, shell execution, subagent concurrency, and browser testing;
+3. The thin gateway `skills/ai-cto-system/SKILL.md` handles 5-host automatic intervention, opt-out first, and on-demand routing without duplicating the host execution engine.
 
 ## Consequences
 - Eliminated over 12,000 lines of zero-call in-memory mock TypeScript and 74 redundant runtime design documents;

@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TARGET_HOST="codex"
+SKILL_ROOT=""
+PLUGIN_ROOT=""
+REMOVE=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --host)
+      TARGET_HOST="${2:-}"
+      shift 2
+      ;;
+    --skill-root)
+      SKILL_ROOT="${2:-}"
+      shift 2
+      ;;
+    --plugin-root)
+      PLUGIN_ROOT="${2:-}"
+      shift 2
+      ;;
+    --remove)
+      REMOVE=1
+      shift
+      ;;
+    -h|--help)
+      cat <<'EOF'
+Usage: install-ai-cto-skill.sh [--host codex|zcode|claude|cursor|antigravity|all] [--skill-root DIR] [--plugin-root DIR] [--remove]
+EOF
+      exit 0
+      ;;
+    *)
+      echo "Unknown argument: $1" >&2
+      exit 2
+      ;;
+  esac
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+SOURCE_DIR="$REPO_ROOT/skills/ai-cto-system"
+
+if [[ ! -f "$SOURCE_DIR/SKILL.md" || ! -f "$SOURCE_DIR/agents/openai.yaml" ]]; then
+  echo "Canonical skill source missing SKILL.md or agents/openai.yaml: $SOURCE_DIR" >&2
+  exit 1
+fi
+
+if [[ "$TARGET_HOST" == "all" ]]; then
+  if [[ -n "$SKILL_ROOT" || -n "$PLUGIN_ROOT" ]]; then
+    echo "--host all cannot be combined with --skill-root or --plugin-root" >&2
+    exit 1
+  fi
+  for h in antigravity codex zcode claude cursor; do
+    echo "=== HOST: $h ==="
+    if [[ "$REMOVE" -eq 1 ]]; then
+      bash "$0" --host "$h" --remove
+    else
+      bash "$0" --host "$h"
+    fi
+  done
+  exit 0
+fi
+
+if [[ "$TARGET_HOST" == "antigravity" && -z "$SKILL_ROOT" ]]; then
+  if [[ -z "$PLUGIN_ROOT" ]]; then
+    PLUGIN_ROOT="$HOME/.gemini/config/plugins/ai-cto-system"
+  fi
+  SKILLS_DIR="$PLUGIN_ROOT/skills"
+  DEST="$SKILLS_DIR/ai-cto-system"
+  MARKER="$PLUGIN_ROOT/.antigravity-source.json"
+
+  if [[ "$REMOVE" -eq 1 ]]; then
+    if [[ ! -e "$DEST" && ! -e "$PLUGIN_ROOT" ]]; then
+      echo "NOT_INSTALLED"
+      exit 0
+    fi
+    if [[ ! -f "$MARKER" ]] || ! grep -q "\"canonicalSkillSource\": \"$SOURCE_DIR\"" "$MARKER"; then
+      echo "Refusing to remove unverified Antigravity plugin path: $PLUGIN_ROOT" >&2
+      exit 1
+    fi
+    rm -rf "$DEST"
+    rm -f "$PLUGIN_ROOT/plugin.json" "$PLUGIN_ROOT/README.md" "$MARKER"
+    rmdir "$SKILLS_DIR" 2>/dev/null || true
+    rmdir "$PLUGIN_ROOT" 2>/dev/null || true
+    echo "REMOVED"
+    echo "Source: $SOURCE_DIR"
+    echo "PluginRoot: $PLUGIN_ROOT"
+    exit 0
+  fi
+
+  if [[ -e "$DEST" ]]; then
+    if [[ ! -f "$MARKER" ]] || ! grep -q "\"canonicalSkillSource\": \"$SOURCE_DIR\"" "$MARKER"; then
+      echo "Refusing to replace conflicting Antigravity discovery path: $DEST" >&2
+      exit 1
+    fi
+  fi
+
+  mkdir -p "$DEST/agents"
+  cat > "$PLUGIN_ROOT/plugin.json" <<'EOF'
+{
+  "name": "ai-cto-system",
+  "displayName": "AI CTO System",
+  "version": "3.3.0",
+  "description": "Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
+  "author": {
+    "name": "AI CTO System"
+  },
+  "repository": "https://github.com/zwzhi/AI-CTO-System",
+  "suggestedPrompts": [
+    "我想做一个新项目，请先按 AI CTO System 做 Idea 分析，不要直接编码。",
+    "请接管当前项目，先完成 Onboarding 扫描、文档恢复和健康评估，不修改代码。",
+    "继续当前项目，读取 PROJECT_STATE.md 与 PROJECT_MEMORY.md 并推进下一个已授权任务。"
+  ]
+}
+EOF
+  cat > "$PLUGIN_ROOT/README.md" <<'EOF'
+# AI CTO System (Antigravity Thin Plugin)
+
+This plugin is a thin discovery wrapper for the canonical `skills/ai-cto-system` gateway.
+EOF
+  cp "$SOURCE_DIR/SKILL.md" "$DEST/SKILL.md"
+  cp "$SOURCE_DIR/agents/openai.yaml" "$DEST/agents/openai.yaml"
+  cat > "$MARKER" <<EOF
+{
+  "canonicalRepositoryRoot": "$REPO_ROOT",
+  "canonicalSkillSource": "$SOURCE_DIR",
+  "version": "3.3.0"
+}
+EOF
+  echo "INSTALLED"
+  echo "Source: $SOURCE_DIR"
+  echo "PluginRoot: $PLUGIN_ROOT"
+  echo "Discovery: $DEST"
+  exit 0
+fi
+
+if [[ -z "$SKILL_ROOT" ]]; then
+  case "$TARGET_HOST" in
+    codex)  SKILL_ROOT="$HOME/.codex/skills" ;;
+    zcode)  SKILL_ROOT="$HOME/.zcode/skills" ;;
+    claude) SKILL_ROOT="$HOME/.claude/skills" ;;
+    cursor) SKILL_ROOT="$HOME/.cursor/skills" ;;
+    *)
+      echo "Unsupported host: $TARGET_HOST" >&2
+      exit 1
+      ;;
+  esac
+fi
+
+mkdir -p "$SKILL_ROOT"
+DEST="$SKILL_ROOT/ai-cto-system"
+
+if [[ "$REMOVE" -eq 1 ]]; then
+  if [[ ! -L "$DEST" && ! -e "$DEST" ]]; then
+    echo "NOT_INSTALLED"
+    exit 0
+  fi
+  if [[ ! -L "$DEST" ]]; then
+    echo "Refusing to remove non-symlink discovery path: $DEST" >&2
+    exit 1
+  fi
+  RESOLVED="$(cd "$DEST" && pwd)"
+  if [[ "$RESOLVED" != "$SOURCE_DIR" ]]; then
+    echo "Refusing to remove foreign symlink: $DEST -> $RESOLVED" >&2
+    exit 1
+  fi
+  rm "$DEST"
+  echo "REMOVED"
+  echo "Source: $SOURCE_DIR"
+  echo "Discovery: $DEST"
+  exit 0
+fi
+
+if [[ -L "$DEST" ]]; then
+  RESOLVED="$(cd "$DEST" && pwd)"
+  if [[ "$RESOLVED" != "$SOURCE_DIR" ]]; then
+    echo "Refusing to replace conflicting symlink: $DEST -> $RESOLVED" >&2
+    exit 1
+  fi
+  echo "ALREADY_INSTALLED"
+  echo "Source: $SOURCE_DIR"
+  echo "Discovery: $DEST"
+  exit 0
+elif [[ -e "$DEST" ]]; then
+  echo "Refusing to replace existing non-symlink directory/file: $DEST" >&2
+  exit 1
+fi
+
+ln -s "$SOURCE_DIR" "$DEST"
+echo "INSTALLED"
+echo "Source: $SOURCE_DIR"
+echo "Discovery: $DEST"

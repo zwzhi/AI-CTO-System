@@ -1,6 +1,6 @@
 > **Language / 语言**: [简体中文](./AGENTS.md) | English
 
-# AGENTS.md — AI-CTO-System v3.2 Maintenance & Seal Rules
+# AGENTS.md — AI-CTO-System v3.3 Maintenance & Seal Rules
 
 This file governs maintenance and evolution of the `AI-CTO-System` repository itself:
 

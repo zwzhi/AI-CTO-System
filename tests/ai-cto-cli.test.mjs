@@ -349,3 +349,26 @@ test('CLI-08 init and distill support --lang en cleanly with zero unreplaced pla
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('CLI-09 init --with-claude-md generates non-destructive CLAUDE.md bridge pointing to @AGENTS.md', () => {
+  const dir = makeTempRepo('ai-cto-v33-claude-');
+  try {
+    const first = runCli(['init', dir, '--tier', 'S', '--with-claude-md', '--json']);
+    assert.equal(first.status, 0);
+    const claudePath = path.join(dir, 'CLAUDE.md');
+    assert.ok(fs.existsSync(claudePath), 'CLAUDE.md must be created when --with-claude-md is passed');
+    const claudeContent = fs.readFileSync(claudePath, 'utf8');
+    assert.ok(claudeContent.includes('@AGENTS.md'), 'CLAUDE.md must reference @AGENTS.md');
+
+    const customClaude = '# Custom CLAUDE\n@AGENTS.md\nCustom rule.\n';
+    fs.writeFileSync(claudePath, customClaude, 'utf8');
+    const second = runCli(['init', dir, '--tier', 'S', '--with-claude-md', '--json']);
+    assert.equal(second.status, 0);
+    const secondData = JSON.parse(second.stdout);
+    assert.ok(secondData.actions.some((a) => a.file === 'CLAUDE.md' && a.status === 'SKIPPED_EXISTING'));
+    assert.equal(fs.readFileSync(claudePath, 'utf8'), customClaude, 'existing CLAUDE.md must never be overwritten');
+  }
+  finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -10,8 +10,8 @@
 
 ## 决策
 1. `AI-CTO-System` 专注作为**治理、架构决策与确定性静态探针平面**；
-2. Codex、ZCode 与 Antigravity（AGY）作为**执行平面**，承担模型调用、文件读写、Shell、子代理并发与浏览器测试；
-3. 薄网关 `skills/ai-cto-system/SKILL.md` 负责三宿主自动介入、退出优先与按需路由，不复制宿主执行引擎。
+2. Codex、ZCode、Claude Code、Cursor 与 Antigravity（AGY）作为**执行平面**，承担模型调用、文件读写、Shell、子代理并发与浏览器测试；
+3. 薄网关 `skills/ai-cto-system/SKILL.md` 负责五宿主自动介入、退出优先与按需路由，不复制宿主执行引擎。
 
 ## 后果
 - 消除超过 1.2 万行无实际调用的内存 Mock 代码与 74 份重复 Runtime 设计文档；

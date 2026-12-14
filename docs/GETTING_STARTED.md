@@ -1,32 +1,34 @@
 > **语言 / Language**: 简体中文 | [English](./en/GETTING_STARTED.md)
 
-# AI CTO System v3.2：安装与首次使用
+# AI CTO System v3.3：安装与首次使用
 
-本指南面向使用 **Antigravity (AGY)**、**Codex App / CLI / IDE** 或 **ZCode** 的开发者。`v3.2.0` 由 **薄网关 Skill + 五份 CTO Playbooks + 零依赖架构探针 CLI（`bin/ai-cto.mjs`，支持 `--lang zh|en`）** 组成，无需后台服务或第三方依赖。
+本指南面向使用 **Antigravity (AGY)**、**Claude Code**、**Cursor**、**Codex App / CLI / IDE** 或 **ZCode** 的开发者。`v3.3.0` 由 **薄网关 Skill + 五份 CTO Playbooks + 零依赖架构探针 CLI（`bin/ai-cto.mjs`，支持 `--lang zh|en`）** 组成，无需后台服务或第三方依赖。
 
 ## 1. 环境要求
 
 - Node.js `>= 22`（推荐 Node 24+）与 Git（`bin/ai-cto.mjs` 跨平台通用）；
-- Windows PowerShell 5.1+（若使用 `scripts/*.ps1` 一键安装/打包脚本；macOS / Linux 用户可直接运行 Node CLI 并用 `ln -s` 软链 `skills/ai-cto-system`）；
-- Antigravity、Codex 或 ZCode 宿主之一；
+- Windows PowerShell 5.1+（`scripts/install-ai-cto-skill.ps1`）或 macOS / Linux Bash（`scripts/install-ai-cto-skill.sh`）；
+- Antigravity、Claude Code、Cursor、Codex 或 ZCode 宿主之一；
 - 克隆本仓库到你的本地工作目录。
 
 ## 2. 安装入口（按宿主选择）
 
-### 方式 A：Antigravity (AGY) 原生薄插件
+### 方式 A：Windows PowerShell 一键安装（推荐 `all`）
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost antigravity
+# 一键安装全部 5 个宿主（Antigravity + Claude Code + Cursor + Codex + ZCode）
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost all
+
+# 或单独安装某个宿主：antigravity | claude | cursor | codex | zcode
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost claude
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost cursor
 ```
 
-脚本会在 `~/.gemini/config/plugins/ai-cto-system` 创建插件清单、`.antigravity-source.json` 来源绑定与薄网关 `SKILL.md` 同步（不复制 `docs/` 语料与私有 `memory/`）。
+### 方式 B：macOS / Linux Bash 一键安装
 
-### 方式 B：Codex / ZCode（NTFS Junction）
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost codex
-# 或
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost zcode
+```bash
+# 一键安装全部 5 个宿主，或指定 --host antigravity|claude|cursor|codex|zcode
+bash ./scripts/install-ai-cto-skill.sh --host all
 ```
 
 ### 方式 C：配置环境变量（跨项目必需）
@@ -43,8 +45,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -Tar
 # 1. 只读体检任意项目（支持 --json / --top 10）
 node bin/ai-cto.mjs inspect /path/to/target-repo
 
-# 2. 生成项目治理四件套骨架（S/M/L，支持 --dry-run，永不覆盖已有文件）
-node bin/ai-cto.mjs init /path/to/target-repo --tier M
+# 2. 生成项目治理四件套骨架（S/M/L，支持 --lang zh|en / --with-claude-md / --dry-run，永不覆盖已有文件）
+node bin/ai-cto.mjs init /path/to/target-repo --tier M --with-claude-md
 
 # 3. 门禁校验（design / delivery / handoff，退出码 0=PASS / 1=BLOCKED）
 node bin/ai-cto.mjs gate /path/to/target-repo --stage delivery

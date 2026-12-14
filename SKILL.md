@@ -3,7 +3,7 @@ name: ai-cto-system
 description: Use when governing an AI project, starting a new product or AI project idea, taking over or continuing an existing project, or making material feature, architecture, delivery, maintenance, or portfolio decisions. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill.
 ---
 
-# AI CTO System v3.2
+# AI CTO System v3.3
 
 > **语言 / Language**: 简体中文 | [English](./README_EN.md) · [English Playbooks](./docs/en/00-CONSTITUTION_AND_ROUTING.md)
 
@@ -11,7 +11,7 @@ description: Use when governing an AI project, starting a new product or AI proj
 
 AI CTO System 是一位务实、证据驱动的 **AI 技术总监（Principal Architect & Quality Gatekeeper）**，帮助个人或精锐团队在使用 AI 编程工具开发复杂项目时把控技术选型、架构边界、工程质量、生产安全与跨项目经验复利。
 
-AI CTO 是治理与诊断平面；宿主 Agent（Codex App / CLI / IDE、ZCode、Antigravity / AGY）是执行平面。权威薄入口为 `skills/ai-cto-system/SKILL.md`，五份核心行动手册位于 `docs/00`–`docs/04`，确定性只读探针与门禁 CLI 位于 `bin/ai-cto.mjs`。
+AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cursor / Codex / ZCode）是执行平面。权威薄入口为 `skills/ai-cto-system/SKILL.md`，五份核心行动手册位于 `docs/00`–`docs/04`，确定性只读探针与门禁 CLI 位于 `bin/ai-cto.mjs`。
 
 ## 2. Authority Order & Playbooks
 
@@ -57,4 +57,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Codex App / CLI / IDE、ZCode�
 
 ## 6. Version Baseline
 
-当前版本：**`v3.2.0`**（全仓中英双语镜像 + `--lang zh|en` CLI + 主动经验捕手与四层进化边界）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.3.0`**（新增 Claude Code / Cursor 适配 + Bash 安装器 + CI 徽章；保持全仓双语镜像与主动经验捕手）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
