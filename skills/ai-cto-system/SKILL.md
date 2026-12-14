@@ -103,6 +103,7 @@ When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over gu
 7. Separated authorization: `commit`, `push`, deploy/release, restart/migration, and data writes each require explicit authorization, execution, real readback, and reporting.
 8. Risk-based review & stops: for L3+ or high-risk work, run an independent pre-implementation subagent review (1-3 risk angles); stop immediately on conflicting evidence, unknown impact, or out-of-scope actions.
 9. Handoff, privacy & response: update minimal checkpoints in `PROJECT_STATE.md` (re-verify against disk on resume), never store secrets/tokens/raw transcripts/full diffs in Memory, and use one-line routing for L1-L2 vs full contract for L3-L4/Gates.
+10. Proactive lesson capture & self-evolution boundary: auto-update target-project state/memory in-workspace; ONLY when resolving a non-trivial root-cause bug, production incident, third-party/infra pitfall, or user workflow correction (never on routine CRUD/copy edits), proactively summarize a 1-line sanitized lesson at the end of the reply and ask if the user wants it saved to global `knowledge_base/` or `User Brain` (write cross-repo only after explicit user approval, respecting the <=20-card cap; never self-modify core safety/opt-out/routing constitution rules).
 
 ## Host execution plane
 

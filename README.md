@@ -147,6 +147,8 @@ flowchart TD
 #### 第三层：个人研发大脑与使用反馈（`memory/user_brain/` & [evaluations/project_usage/](./evaluations/project_usage/README.md)）
 由 [用户档案](./memory/user_brain/USER_PROFILE.md)、[技术偏好](./memory/user_brain/TECH_PREFERENCE.md)、[工作方式](./memory/user_brain/WORK_STYLE.md)、[决策风格](./memory/user_brain/DECISION_STYLE.md) 与 [产品理念](./memory/user_brain/PRODUCT_PHILOSOPHY.md) 组成，跨项目保持技术栈与协作契约一致；打包对外分发插件 zip 时自动物理排除 `memory/` 目录，保护个人隐私。
 
+> **主动经验捕手与四层进化边界**：排掉反直觉真 Bug 或线上故障后（日常小修零打扰），AI 会主动总结一行脱敏教训顺嘴询问，回一个“记”字即可入库；单项目台账自动记，全局避坑卡 `<=20` 张优胜劣汰且需人点头，核心安全宪法与路由总纲永不自改。
+
 ---
 
 ### 功能六：证伪式质量验证与原子可回滚发布
