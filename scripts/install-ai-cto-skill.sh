@@ -37,8 +37,8 @@ EOF
   esac
 done
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+REPO_ROOT="$(cd -P "$SCRIPT_DIR/.." && pwd -P)"
 SOURCE_DIR="$REPO_ROOT/skills/ai-cto-system"
 
 if [[ ! -f "$SOURCE_DIR/SKILL.md" || ! -f "$SOURCE_DIR/agents/openai.yaml" ]]; then
@@ -160,7 +160,7 @@ if [[ "$REMOVE" -eq 1 ]]; then
     echo "Refusing to remove non-symlink discovery path: $DEST" >&2
     exit 1
   fi
-  RESOLVED="$(cd "$DEST" && pwd)"
+  RESOLVED="$(cd -P "$DEST" && pwd -P)"
   if [[ "$RESOLVED" != "$SOURCE_DIR" ]]; then
     echo "Refusing to remove foreign symlink: $DEST -> $RESOLVED" >&2
     exit 1
@@ -173,7 +173,7 @@ if [[ "$REMOVE" -eq 1 ]]; then
 fi
 
 if [[ -L "$DEST" ]]; then
-  RESOLVED="$(cd "$DEST" && pwd)"
+  RESOLVED="$(cd -P "$DEST" && pwd -P)"
   if [[ "$RESOLVED" != "$SOURCE_DIR" ]]; then
     echo "Refusing to replace conflicting symlink: $DEST -> $RESOLVED" >&2
     exit 1
