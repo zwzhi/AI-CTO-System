@@ -1,0 +1,49 @@
+name: AI CTO System CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-cli:
+    name: Linux CLI (Node 24)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+
+  windows-full-suite:
+    name: Windows Full Suite (Node 24 + PowerShell)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - name: Playbook coverage & bilingual 1:1 parity
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/ai-cto-playbook-coverage.test.ps1
+      - name: Skill package contract
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/ai-cto-skill-package.test.ps1
+      - name: Skill routing contract
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/ai-cto-skill-routing.test.ps1
+      - name: Skill installer idempotency & safety
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/ai-cto-skill-installer.test.ps1
+      - name: Thin plugin packaging & privacy boundary
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests/ai-cto-plugin-package.test.ps1

@@ -55,7 +55,6 @@ $quickValidate = Join-Path $env:USERPROFILE '.codex\skills\.system\skill-creator
 
 Assert-True (Test-Path -LiteralPath $skillFile) 'SKILL.md must exist.'
 Assert-True (Test-Path -LiteralPath $metadataFile) 'agents/openai.yaml must exist.'
-Assert-True (Test-Path -LiteralPath $quickValidate) 'Official quick_validate.py must exist.'
 
 $skillText = Get-Content -LiteralPath $skillFile -Raw -Encoding UTF8
 $metadataText = Get-Content -LiteralPath $metadataFile -Raw -Encoding UTF8
@@ -90,10 +89,30 @@ Assert-Contains $skillText 'Current result' 'Governed responses must report the 
 Assert-Contains $skillText 'Unique next action' 'Governed responses must report one next action.'
 Assert-True (Test-Path -LiteralPath (Join-Path $repoRoot 'docs\00-CONSTITUTION_AND_ROUTING.md')) 'The v3.0 constitution playbook must exist.'
 
-$env:PYTHONUTF8 = '1'
-& python $quickValidate $skillRoot
-if ($LASTEXITCODE -ne 0) {
-  throw "Official Skill validation failed with exit code $LASTEXITCODE."
+$fmMatch = [regex]::Match($skillText, '^---\r?\n([\s\S]*?)\r?\n---\r?\n')
+Assert-True $fmMatch.Success 'SKILL.md must start with valid YAML frontmatter.'
+$fmLines = $fmMatch.Groups[1].Value -split '\r?\n'
+$allowedProps = @('name', 'description', 'license', 'allowed-tools', 'metadata')
+$descVal = ''
+foreach ($line in $fmLines) {
+  if ($line -match '^([A-Za-z0-9_-]+)\s*:\s*(.*)$') {
+    $k = $Matches[1]
+    Assert-True ($allowedProps -contains $k) "Unexpected key in SKILL.md frontmatter: $k"
+    if ($k -eq 'description') { $descVal = $Matches[2].Trim().Trim('"').Trim("'") }
+  }
+}
+Assert-True ($descVal.Length -gt 0 -and $descVal.Length -le 1024) 'Frontmatter description must be 1..1024 chars.'
+Assert-True (-not ($descVal.Contains('<') -or $descVal.Contains('>') -or $descVal.StartsWith('[TODO:'))) 'Frontmatter description contains invalid angle brackets or TODO.'
+
+if (Test-Path -LiteralPath $quickValidate -PathType Leaf) {
+  $env:PYTHONUTF8 = '1'
+  & python $quickValidate $skillRoot
+  if ($LASTEXITCODE -ne 0) {
+    throw "Official Skill validation failed with exit code $LASTEXITCODE."
+  }
+}
+else {
+  Write-Output 'INFO: Local Codex quick_validate.py not present (CI runner); built-in frontmatter contract passed.'
 }
 
 $agyMarkerPath = Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\.antigravity-source.json'
