@@ -78,7 +78,7 @@ function Assert-PackageSafe {
 }
 
 $repositoryRoot = Get-NormalizedPath (Split-Path -Parent $PSScriptRoot)
-$version = '3.0.1'
+$version = '3.1.0'
 $packageName = "ai-cto-system-v$version"
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
   $OutputPath = Join-Path (Join-Path (Split-Path -Parent $repositoryRoot) 'dist') "$packageName.zip"

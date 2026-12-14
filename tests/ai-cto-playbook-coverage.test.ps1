@@ -43,9 +43,10 @@ foreach ($rel in $requiredFiles) {
 
 $brainFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'memory\user_brain') -Filter '*.md' -File)
 Assert-True ($brainFiles.Count -eq 5) 'Expected 5 user_brain markdown files.'
-foreach ($bf in $brainFiles) {
-  $text = Get-Content -LiteralPath $bf.FullName -Raw -Encoding UTF8
-  Assert-True (-not $text.Contains('TODO')) "User brain file must not contain TODO: $($bf.Name)"
+$allMemoryFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'memory') -Recurse -Filter '*.md' -File)
+foreach ($mf in $allMemoryFiles) {
+  $text = Get-Content -LiteralPath $mf.FullName -Raw -Encoding UTF8
+  Assert-True (-not $text.Contains('TODO')) "Memory file must not contain TODO: $($mf.FullName)"
 }
 
 $forbiddenMarkers = @(

@@ -3,7 +3,7 @@ name: ai-cto-system
 description: Use when governing an AI project, starting a new product or AI project idea, taking over or continuing an existing project, or making material feature, architecture, delivery, maintenance, or portfolio decisions. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill.
 ---
 
-# AI CTO System v3.0
+# AI CTO System v3.1
 
 ## 1. Mission
 
@@ -32,7 +32,7 @@ AI CTO 是治理与诊断平面；宿主 Agent（Codex App / CLI / IDE、ZCode�
 - `L0`：普通问答，零治理打扰；
 - `L1`：单文件、低风险、可逆局部修改（输出一行路由后直接交付）；
 - `L2`：常规功能 / Bug 修复（读取目标项目 `PROJECT_STATE.md` / `PROJECT_MEMORY.md`）；
-- `L3`：跨模块、数据模型、外部集成或 `>1500` 行高耦合模块改动（先跑 `ai-cto inspect` + 实现前独立子代理按 1–3 个风险视角复审）；
+- `L3`：跨模块、数据模型、外部写集成，或 `>1500` 行高耦合模块内的状态/核心逻辑改动（大文件内纯文案/样式/只读小修保持 `L1/L2`；`L3` 先跑 `ai-cto inspect` + 实现前独立子代理限 1 轮 P0 风险复审）；
 - `L4`：新项目立项、存量项目接管、重大架构重构、共享生产基础设施变更（执行完整门禁与人工拍板）。
 
 ## 4. Deterministic Probe CLI (`bin/ai-cto.mjs`)
@@ -54,4 +54,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Codex App / CLI / IDE、ZCode�
 
 ## 6. Version Baseline
 
-当前版本：**`v3.0.1`**（认知内核蒸馏 + 零依赖架构探针 CLI）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.1.0`**（认知内核蒸馏 + 零依赖架构探针 CLI + 第一性原理减法与防拖慢限速阀）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

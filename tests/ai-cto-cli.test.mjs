@@ -90,6 +90,22 @@ test('CLI-02 init supports dry-run, Tier S vs M, .gitignore safeguard, and never
     const gitignore = fs.readFileSync(path.join(dir, '.gitignore'), 'utf8');
     assert.ok(gitignore.includes('SECRETS.local.md'));
     assert.ok(gitignore.includes('.env.local'));
+
+    const dirS = makeTempRepo('ai-cto-v3-tier-s-');
+    try {
+      const applyS = runCli(['init', dirS, '--tier', 'S', '--json']);
+      assert.equal(applyS.status, 0);
+      assert.ok(fs.existsSync(path.join(dirS, 'AGENTS.md')));
+      assert.ok(!fs.existsSync(path.join(dirS, 'PROJECT_STATE.md')), 'Tier S init must not force PROJECT_STATE.md');
+      assert.ok(!fs.existsSync(path.join(dirS, 'PROJECT_MEMORY.md')), 'Tier S init must not force PROJECT_MEMORY.md');
+      const gitignoreS = fs.readFileSync(path.join(dirS, '.gitignore'), 'utf8');
+      assert.ok(gitignoreS.includes('.env'));
+      assert.ok(gitignoreS.includes('.env.local'));
+      assert.ok(gitignoreS.includes('SECRETS.local.md'));
+    }
+    finally {
+      fs.rmSync(dirS, { recursive: true, force: true });
+    }
   }
   finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -120,6 +136,35 @@ test('CLI-03 gate blocks tracked .env, conflict markers, and stale handoff; pass
     const passedData = JSON.parse(passed.stdout);
     assert.equal(passedData.result, 'GATE_PASSED');
     assert.ok(passedData.disclaimer.includes('STATIC_GATE_ONLY'));
+
+    const tierS = makeTempRepo('ai-cto-v3-gate-s-');
+    try {
+      fs.writeFileSync(path.join(tierS, 'AGENTS.md'), '# Tier S Tool\n', 'utf8');
+      fs.writeFileSync(path.join(tierS, 'tool.mjs'), 'export const x = 1;\n', 'utf8');
+      execFileSync('git', ['add', '-A'], { cwd: tierS, stdio: 'ignore' });
+      execFileSync('git', ['commit', '-m', 'tier s'], { cwd: tierS, stdio: 'ignore' });
+      const passS = runCli(['gate', tierS, '--stage', 'handoff', '--json']);
+      assert.equal(passS.status, 0, 'Tier S handoff gate must pass with current AGENTS.md alone');
+      assert.equal(JSON.parse(passS.stdout).result, 'GATE_PASSED');
+    }
+    finally {
+      fs.rmSync(tierS, { recursive: true, force: true });
+    }
+
+    const tierM = makeTempRepo('ai-cto-v3-gate-m-');
+    try {
+      fs.writeFileSync(path.join(tierM, 'AGENTS.md'), '# Tier M App\n', 'utf8');
+      const mLines = Array.from({ length: 2100 }, (_, i) => `export const m${i} = ${i};`).join('\n');
+      fs.writeFileSync(path.join(tierM, 'app.ts'), mLines, 'utf8');
+      execFileSync('git', ['add', '-A'], { cwd: tierM, stdio: 'ignore' });
+      execFileSync('git', ['commit', '-m', 'tier m'], { cwd: tierM, stdio: 'ignore' });
+      const blockM = runCli(['gate', tierM, '--stage', 'handoff', '--json']);
+      assert.equal(blockM.status, 1, 'Tier M handoff gate must block without PROJECT_STATE.md or HANDOVER.md');
+      assert.equal(JSON.parse(blockM.stdout).result, 'GATE_BLOCKED');
+    }
+    finally {
+      fs.rmSync(tierM, { recursive: true, force: true });
+    }
   }
   finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -138,10 +183,18 @@ test('CLI-04 distill extracts pitfall rules and scrubs IPs, URLs, emails, and us
       ].join('\n'),
       'utf8'
     );
+    fs.writeFileSync(
+      path.join(dir, 'AGENTS.md'),
+      [
+        '# Rules',
+        '1. 严禁直连生产数据库手工改表，必须执行可重放迁移脚本。'
+      ].join('\n'),
+      'utf8'
+    );
     const res = runCli(['distill', dir, '--json']);
     assert.equal(res.status, 0);
     const data = JSON.parse(res.stdout);
-    assert.equal(data.candidateCount, 1);
+    assert.equal(data.candidateCount, 2, 'distill must extract both bulleted and numbered rules');
     const text = data.candidates[0].text;
     assert.ok(!text.includes('192.168.10.22'));
     assert.ok(!text.includes('internal.example.org'));
@@ -192,4 +245,76 @@ test('CLI-05 inspect excludes backups/dot-dirs from LOC, detects subpackage stac
   finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('CLI-06 inspect detects Gitleaks-class API tokens and DB URI passwords with [REDACTED], ignoring placeholders', () => {
+  const dir = makeTempRepo();
+  try {
+    const openaiKey = 'sk-proj-' + 'A1b2C3d4E5f6G7h8I9j0K1l2M3';
+    const githubPat = 'ghp_' + 'Z9y8X7w6V5u4T3s2R1q0P9o8N7';
+    const dbPass = 'ProdDbSecret99!';
+    const dbUri = `postgres://appuser:${dbPass}@db.internal:5432/prod`;
+    const weakPin = '123' + '456';
+    const weakPg = 'post' + 'gres';
+    fs.writeFileSync(
+      path.join(dir, 'secrets.ts'),
+      [
+        `export const k1 = "${openaiKey}";`,
+        `export const k2 = "${githubPat}";`,
+        `export const dsn = "${dbUri}";`,
+        `const mysql_pwd = "${weakPin}";`,
+        `export const pgWeak = "postgres://admin:${weakPg}@db.internal:5432/prod";`,
+        `export const doc1 = "postgres://user:password@localhost:5432/dev";`,
+        `export const doc2 = "postgres://user:<password>@localhost:5432/dev";`
+      ].join('\n'),
+      'utf8'
+    );
+    execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'add secrets fixture'], { cwd: dir, stdio: 'ignore' });
+
+    const res = runCli(['inspect', dir, '--json']);
+    assert.equal(res.status, 0);
+    assert.ok(!res.stdout.includes(openaiKey), 'must never echo raw OpenAI key');
+    assert.ok(!res.stdout.includes(githubPat), 'must never echo raw GitHub PAT');
+    assert.ok(!res.stdout.includes(dbPass), 'must never echo raw DB password');
+
+    const data = JSON.parse(res.stdout);
+    const findings = data.securityAndHygiene.secretFindings;
+    assert.equal(findings.length, 5, `expected 5 real secret findings, got ${findings.length}`);
+    assert.equal(findings.filter((f) => f.rule === 'ai_or_platform_api_token').length, 2);
+    assert.equal(findings.filter((f) => f.rule === 'connection_string_password').length, 2);
+    assert.equal(findings.filter((f) => f.rule === 'hardcoded_password').length, 1);
+    assert.ok(findings.every((f) => f.value === '[REDACTED]'));
+  }
+  finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI-07 self-dogfooding audit on REPO_ROOT passes inspect, all 3 gate stages, init --tier S, and distill', () => {
+  const inspectRes = runCli(['inspect', REPO_ROOT, '--json']);
+  assert.equal(inspectRes.status, 0);
+  const inspectData = JSON.parse(inspectRes.stdout);
+  assert.equal(inspectData.sourceSummary.suggestedTier, 'S');
+  assert.equal(inspectData.securityAndHygiene.trackedSensitive.length, 0);
+  assert.equal(inspectData.securityAndHygiene.secretFindings.length, 0);
+  assert.equal(inspectData.governance.docs.agentsMd, true);
+
+  for (const stage of ['design', 'delivery', 'handoff']) {
+    const gateRes = runCli(['gate', REPO_ROOT, '--stage', stage, '--json']);
+    assert.equal(gateRes.status, 0, `self-gate stage=${stage} must pass`);
+    const gateData = JSON.parse(gateRes.stdout);
+    assert.equal(gateData.result, 'GATE_PASSED');
+    assert.equal(gateData.blockers.length, 0);
+  }
+
+  const initDry = runCli(['init', REPO_ROOT, '--tier', 'S', '--dry-run', '--json']);
+  assert.equal(initDry.status, 0);
+  const initData = JSON.parse(initDry.stdout);
+  assert.ok(initData.actions.every((a) => a.status === 'SKIPPED_EXISTING'), 'REPO_ROOT AGENTS.md and .gitignore must already be complete');
+
+  const distillRes = runCli(['distill', REPO_ROOT, '--json']);
+  assert.equal(distillRes.status, 0);
+  const distillData = JSON.parse(distillRes.stdout);
+  assert.ok(distillData.candidateCount >= 5, `expected >= 5 distilled rules from REPO_ROOT, got ${distillData.candidateCount}`);
 });

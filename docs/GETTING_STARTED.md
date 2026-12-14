@@ -1,10 +1,11 @@
-# AI CTO System v3.0：安装与首次使用
+# AI CTO System v3.1：安装与首次使用
 
-本指南面向使用 **Antigravity (AGY)**、**Codex App / CLI / IDE** 或 **ZCode** 的开发者。`v3.0.0` 由 **薄网关 Skill + 五份 CTO Playbooks + 零依赖架构探针 CLI（`bin/ai-cto.mjs`）** 组成，无需后台服务或第三方依赖。
+本指南面向使用 **Antigravity (AGY)**、**Codex App / CLI / IDE** 或 **ZCode** 的开发者。`v3.1.0` 由 **薄网关 Skill + 五份 CTO Playbooks + 零依赖架构探针 CLI（`bin/ai-cto.mjs`）** 组成，无需后台服务或第三方依赖。
 
 ## 1. 环境要求
 
-- Node.js `>= 22`（推荐 Node 24+）与 Git；
+- Node.js `>= 22`（推荐 Node 24+）与 Git（`bin/ai-cto.mjs` 跨平台通用）；
+- Windows PowerShell 5.1+（若使用 `scripts/*.ps1` 一键安装/打包脚本；macOS / Linux 用户可直接运行 Node CLI 并用 `ln -s` 软链 `skills/ai-cto-system`）；
 - Antigravity、Codex 或 ZCode 宿主之一；
 - 克隆本仓库到你的本地工作目录。
 

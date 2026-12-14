@@ -96,4 +96,15 @@ if ($LASTEXITCODE -ne 0) {
   throw "Official Skill validation failed with exit code $LASTEXITCODE."
 }
 
+$agyMarkerPath = Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\.antigravity-source.json'
+if (Test-Path -LiteralPath $agyMarkerPath -PathType Leaf) {
+  $agyMarker = Get-Content -LiteralPath $agyMarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($agyMarker.canonicalRepositoryRoot -eq $repoRoot) {
+    $expectedHash = (Get-FileHash -LiteralPath $skillFile -Algorithm SHA256).Hash
+    $syncedSkill = Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\skills\ai-cto-system\SKILL.md'
+    $actualHash = if (Test-Path -LiteralPath $syncedSkill -PathType Leaf) { (Get-FileHash -LiteralPath $syncedSkill -Algorithm SHA256).Hash } else { '' }
+    Assert-True ($actualHash -eq $expectedHash) "Installed Antigravity SKILL.md is out of sync with canonical source. Run: scripts\install-ai-cto-skill.ps1 -TargetHost antigravity"
+  }
+}
+
 Write-Output 'PASS: AI CTO Skill package contract is valid.'

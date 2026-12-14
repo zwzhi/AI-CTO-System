@@ -1,8 +1,8 @@
-# AI CTO System v3.0
+# AI CTO System v3.1
 
 > **务实、证据驱动的 AI 技术总监系统**：辅助你在使用 AI 编程工具（Antigravity / Codex / ZCode）开发复杂项目时把控技术选型、架构边界、工程质量与跨项目经验复利。
 
-当前版本：**`v3.0.1`**。旧版 `v2.1.2` 全量治理文档与内存原型已通过 Git Tag `v2.1.2` 永久保留追溯。
+当前版本：**`v3.1.0`**。旧版 `v2.1.2` 全量治理文档与内存原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 
 ## 为什么是 v3.0？
 
@@ -22,6 +22,8 @@
 ## 快速开始
 
 ### 1. 安装到宿主
+
+> **平台边界**：`bin/ai-cto.mjs` 为跨平台零依赖 Node.js CLI（macOS / Linux / Windows 通用）；以下 `.ps1` 自动化安装与打包脚本面向 **Windows PowerShell**（macOS / Linux 用户可直接运行 Node CLI 并通过 `ln -s` 软链 `skills/ai-cto-system`）。
 
 ```powershell
 # Antigravity (AGY) 原生薄插件（推荐 AGY 用户）

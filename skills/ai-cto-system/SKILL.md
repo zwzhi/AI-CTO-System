@@ -3,7 +3,7 @@ name: ai-cto-system
 description: "Automatically use when a user presents a new product or AI project idea, asks to review or take over an existing project, requests a material feature, architecture, delivery, maintenance, or portfolio decision, or explicitly asks for AI CTO System. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill."
 ---
 
-# AI CTO System v3.0 Gateway
+# AI CTO System v3.1 Gateway
 
 Use this Skill as a thin, high-signal entry gateway into the AI CTO System (Principal Architect & Quality Gatekeeper). Keep the target project repository as the authority and load only the Playbook and context required for the current route.
 
@@ -46,7 +46,7 @@ The context column is an allowed scope, not an eager-loading checklist. Load eac
 
 Use `L0` for ordinary conversation or explanation with no project-state dependency. Use `L1` for confirmed, local, low-risk and reversible work; `L2` for normal engineering with an approved requirement and design; `L3` for module-level, data-model, or high-coupling change requiring design or impact analysis; and `L4` for a new project, project takeover, major architecture, production-risk, or cross-project decision.
 
-Risk, security, sensitive data, permission, irreversibility, unresolved ADR conflict and Gate triggers may raise the route. Preference, convenience and process completeness cannot lower a mandatory control. Using this Skill does not itself raise a request to L3 or L4.
+Risk, security, sensitive data, permission, irreversibility, unresolved ADR conflict and Gate triggers may raise the route. Preference, convenience and process completeness cannot lower a mandatory control. Using this Skill does not itself raise a request to L3 or L4. Classify by change blast radius rather than file size alone (copy, styling, or isolated read-only tweaks inside >1500-line files remain L1/L2), and cap L3 pre-implementation subagent review at one round focused only on P0 data, security, or irreversible production blockers.
 
 For L0, use ordinary handling without AI CTO context or a route line.
 
@@ -96,7 +96,7 @@ When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over gu
 
 1. Preserve the route decision and classify whether the request is ordinary work, a new project, an existing project, a system change, or a continuation.
 2. Enter the applicable lifecycle stage without inflating the selected workflow.
-3. Analyze, compare trade-offs, and confirm One-Way Door decisions before coding when AI CTO governance applies.
+3. Analyze with First-Principles subtraction (`Eliminate / Merge / Replace`), verify open-source alternatives before defaulting to custom code, compare trade-offs, and confirm One-Way Door decisions before coding when AI CTO governance applies.
 4. Preserve existing ADR, Gate, Human Control, memory, audit, evidence, permission, and budget rules.
 5. State the current result, confidence, evidence gaps, and next authorized action.
 6. Evidence freshness: bind Evidence to target files and time; if files change afterward, mark Evidence stale and re-verify before Gate or delivery.
