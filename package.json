@@ -1,16 +1,56 @@
 {
   "name": "ai-cto-system",
   "version": "3.3.0",
-  "private": true,
+  "description": "Principal Architect & deterministic codebase probe/gate CLI and Agent Skill for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
   "license": "Apache-2.0",
+  "author": "zwzhi",
+  "homepage": "https://github.com/zwzhi/AI-CTO-System#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zwzhi/AI-CTO-System.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zwzhi/AI-CTO-System/issues"
+  },
+  "keywords": [
+    "ai-cto",
+    "ai-agents",
+    "agent-skills",
+    "claude-code",
+    "cursor",
+    "codex",
+    "antigravity",
+    "zcode",
+    "software-architecture",
+    "code-quality",
+    "static-analysis",
+    "engineering-governance",
+    "cli"
+  ],
   "type": "module",
   "bin": {
     "ai-cto": "./bin/ai-cto.mjs"
   },
+  "files": [
+    "bin/",
+    "lib/",
+    "templates/",
+    "docs/",
+    "knowledge_base/",
+    "skills/",
+    ".codex-plugin/",
+    "scripts/install-ai-cto-skill.ps1",
+    "scripts/install-ai-cto-skill.sh",
+    "SKILL.md",
+    "README_EN.md"
+  ],
   "scripts": {
     "test": "node --test tests/ai-cto-cli.test.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
