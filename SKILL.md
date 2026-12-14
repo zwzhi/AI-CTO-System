@@ -54,4 +54,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Codex App / CLI / IDE、ZCode�
 
 ## 6. Version Baseline
 
-当前版本：**`v3.0.0`**（认知内核蒸馏 + 零依赖架构探针 CLI）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.0.1`**（认知内核蒸馏 + 零依赖架构探针 CLI）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

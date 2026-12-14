@@ -156,3 +156,40 @@ test('CLI-04 distill extracts pitfall rules and scrubs IPs, URLs, emails, and us
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('CLI-05 inspect excludes backups/dot-dirs from LOC, detects subpackage stacks, and collapses >5 SQL backups', () => {
+  const dir = makeTempRepo();
+  try {
+    fs.mkdirSync(path.join(dir, 'frontend'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'frontend', 'package.json'), JSON.stringify({ dependencies: { vue: '^3.4.0', 'element-plus': '^2.0.0' } }), 'utf8');
+    fs.writeFileSync(path.join(dir, 'pyproject.toml'), '[project]\ndependencies = ["fastapi", "pytest"]\n', 'utf8');
+    fs.mkdirSync(path.join(dir, 'src'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src', 'app.ts'), 'export const ok = true;\nexport const x = 1;', 'utf8');
+    fs.mkdirSync(path.join(dir, 'src', '.mimosa'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'src', '.mimosa', 'cache.ts'), Array.from({ length: 500 }, () => 'const c = 1;').join('\n'), 'utf8');
+    fs.mkdirSync(path.join(dir, 'backups'), { recursive: true });
+    for (let i = 1; i <= 7; i++) {
+      fs.writeFileSync(path.join(dir, 'backups', `dump-${i}.sql`), Array.from({ length: 200 }, () => 'SELECT 1;').join('\n'), 'utf8');
+    }
+    execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'init'], { cwd: dir, stdio: 'ignore' });
+
+    const jsonRes = runCli(['inspect', dir, '--json']);
+    assert.equal(jsonRes.status, 0);
+    const data = JSON.parse(jsonRes.stdout);
+    assert.ok(data.techStack.includes('Vue'));
+    assert.ok(data.techStack.includes('Element Plus'));
+    assert.ok(data.techStack.includes('FastAPI'));
+    assert.ok(data.techStack.includes('Pytest'));
+    assert.equal(data.sourceSummary.totalSourceLines, 2, 'backups and .mimosa must be excluded from source LOC');
+    assert.equal(data.securityAndHygiene.trackedSensitive.length, 7, 'all 7 SQL backups must still be detected');
+
+    const mdRes = runCli(['inspect', dir]);
+    assert.equal(mdRes.status, 0);
+    assert.ok(mdRes.stdout.includes('tracked_sql_backup: 7 files'));
+    assert.ok(mdRes.stdout.includes('+4 more'));
+  }
+  finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
