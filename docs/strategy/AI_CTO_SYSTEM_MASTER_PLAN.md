@@ -1,5 +1,11 @@
 # AI CTO System Master Plan
 
+## 2026-09-01 Selective Absorption and Thin Plugin
+
+外部 Codex 长期助手机制审查后，AI CTO 只将项目/仓库指纹隔离、Requested/Runtime/Diagnostic 模型证据分离、Skill 路由预算、Self Evolution 证据门槛与 Proposal Fingerprint 作为既有 Module 的扩展。Plugin 只承担现有 Skill 的版本化分发，不引入第二套 Runtime、Hook、MCP、App、Provider、Memory 或 Evolution。
+
+`v2.1.2` 统一收敛了 `v2.1.0` 薄 Plugin 包装与 `v2.1.1` LTA V7.10.0 七条工程实践，并将宿主执行面扩展为 Codex / ZCode / Antigravity 三宿主通用支持；完整白名单和个人数据排除规则见 [薄 Plugin 设计规格](../superpowers/specs/2026-09-01-ai-cto-plugin-and-selective-absorption-design.md)。
+
 ## Execution Feedback Optimization (2026-08-13)
 
 基于近期真实项目反馈，现有 Layer 5 `Execution Routing Governance` 增加了三份文档级辅助标准：
@@ -24,7 +30,7 @@ AI CTO System 采用 Governance Plane / Codex Execution Plane 分工。AI CTO �
 
 系统日常 Context Pack 和主动入口以 [AI CTO Active Operating Core](../architecture/AI_CTO_ACTIVE_OPERATING_CORE.md) 为最小地图；完整能力与剩余风险见 [AI CTO Comprehensive Product Review](AI_CTO_SYSTEM_COMPREHENSIVE_REVIEW.md)。历史 Runtime / Phase 文档按任务读取，不作为全量默认上下文。
 
-当前工作版本为 `v2-codex-native`，发布标签为 `v2.0.0-codex-native`；v1 治理基线由 Git tag `v1.0.0-governance-baseline` 保留。v2 只优化入口、上下文和 Codex Host 对接，不删除历史文档，不改变 Runtime / Provider / Permission / Gate 行为。
+当前工作版本为 `v2.1.2`（宿主中立版：Codex / ZCode / Antigravity），v2 基线标签为 `v2.0.0-codex-native`；v1 治理基线由 Git tag `v1.0.0-governance-baseline` 保留。v2 和 Plugin 只优化入口、上下文、分发和宿主对接，不删除历史文档，不改变 Runtime / Provider / Permission / Gate 行为。
 
 ## 1. 系统使命
 
@@ -229,6 +235,7 @@ flowchart TD
 | [ADR-0025](../adr/ADR-0025-CODEX-CAPABILITY-IMPLEMENTATION.md) | Codex Capability Implementation Design | 先以无副作用 Local Mock 验证 Adapter、Guard 与 Audit 合同；不激活或连接真实 Provider |
 | [ADR-0031](../adr/ADR-0031-AI-MATRIX-INDEPENDENT-REPOSITORY.md) | AI Matrix 独立仓库 | AI CTO System 负责开发治理，不拥有外部项目业务源码；两者通过边界合同与外部项目记录连接 |
 | [ADR-0033](../adr/ADR-0033-AI-CTO-CODEX-EXECUTION-PLANE-ALIGNMENT.md) | AI CTO / Codex Execution Plane 对齐 | AI CTO 治理 Codex，不在 Core 中复制 Codex 执行层 |
+| [ADR-0034](../adr/ADR-0034-AI-CTO-THIN-PLUGIN-PACKAGING.md) | 薄 Plugin 分发与选择性吸收 | Plugin 只包装现有 Skill；外部机制只能作为既有 Module 扩展，不引入第二套 Runtime |
 
 ### 使用与维护
 

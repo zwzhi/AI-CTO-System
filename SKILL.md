@@ -9,7 +9,7 @@ description: Use when governing an AI project, starting a new product or AI proj
 
 AI CTO System 帮助个人或组织建立可持续运作的 AI 技术组织，把想法持续转化为可交付、可维护、可进化的产品资产，并通过真实项目经验形成研发复利。
 
-AI CTO 是治理层；宿主 Agent 是执行层（按运行环境解析当前宿主：ZCode、Codex App / CLI / IDE 等均适用）。AI CTO 负责判断、约束、记忆、Evidence、Audit、Gate 和复盘；宿主负责模型、文件、Shell、子代理、Skills、MCP、定时任务和宿主执行。
+AI CTO 是治理层；宿主 Agent 是执行层（按运行环境解析当前宿主：Codex App / CLI / IDE、ZCode、Antigravity / AGY 等均适用）。AI CTO 负责判断、约束、记忆、Evidence、Audit、Gate 和复盘；宿主负责模型、文件、Shell、子代理、Skills、MCP、定时任务和宿主执行。
 
 系统不是单纯代码生成工具、聊天机器人、普通项目管理工具或无约束自动化机器人。
 
@@ -84,7 +84,12 @@ Context 表是最大允许范围，不是全量预加载。无关项目、敏感
 - 长任务 / 定时任务：可暂停的多步骤工作、定期检查（优先隔离工作区）；
 - 受控工作区 + Approval：高风险、生产或不可逆任务。
 
-宿主术语映射：ZCode — Agent 子代理 / MCP / Cron 与闲时任务；Codex — Subagent / MCP / Plugin / Goal / Worktree / Scheduled Task。详细选择逻辑见 `docs/architecture/AI_CTO_CODEX_OPERATING_MODEL.md`。
+宿主术语映射：
+- ZCode — Agent 子代理 / MCP / Cron 与闲时任务；
+- Codex — Subagent / MCP / Plugin / Goal / Worktree / Scheduled Task；
+- Antigravity (AGY) — Plan/Execute 双阶段工作区 / `invoke_subagent`（`research` 只读复审、`self` 隔离 `branch`·`share`、`browser`）与 `run_workflow` / MCP Servers & Plugins / `/goal` + `update_steps` / `schedule`（`/schedule`）。
+
+详细选择逻辑见 `docs/architecture/AI_CTO_CODEX_OPERATING_MODEL.md`。
 
 Host Surface 不可用时报告 `NOT_AVAILABLE`，不能把设计态 Runtime、Mock Capability 或未调用工具冒充为实际执行。
 
@@ -201,8 +206,10 @@ Snapshot → Observation → Analysis → Optimization Proposal
 
 ## 14. Current Version
 
-当前工作版本：`v2.1.1`；v2 基线：`v2.0.0-codex-native`；v1 基线：Git tag `v1.0.0-governance-baseline`。
+当前工作版本：`v2.1.2`（宿主中立版：Codex / ZCode / Antigravity 三宿主）；v2 基线：`v2.0.0-codex-native`；v1 基线：Git tag `v1.0.0-governance-baseline`。
 
-v2.1.1：吸收 codex-long-term-assistant-skills（LTA V7.10.0）实践——证据新鲜度、分离授权、风险导向复审、会话交接检查点、记忆隐私边界、响应契约分级、显式停止条件，并将宿主措辞通用化（ZCode / Codex 双宿主）。
+- v2.1.0：薄 Plugin 包装（ADR-0034）与四项选择性吸收（项目/仓库指纹、模型证据三分法、Skill 路由预算、Self Evolution 证据门槛与提案去重）。
+- v2.1.1：吸收 codex-long-term-assistant-skills（LTA V7.10.0）七条工程实践——证据新鲜度、分离授权、风险导向复审、会话交接检查点、记忆隐私边界、响应契约分级、显式停止条件。
+- v2.1.2：收敛 `main` 与薄 Plugin 分支，升级为 Codex / ZCode / Antigravity（AGY）三宿主通用治理入口与原生薄 Plugin 安装支持。
 
 v2 的目标是让宿主 Agent 按 AI CTO 治理工作，而不是让 AI CTO 重新实现宿主。

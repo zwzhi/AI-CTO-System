@@ -121,7 +121,7 @@ AI CTO System 的 Layer 5 Runtime、Agent 和 Codex 文档不等于 Codex Host �
 
 日常最小上下文以 [AI CTO Active Operating Core](./AI_CTO_ACTIVE_OPERATING_CORE.md) 为地图；该地图和 [AI CTO Comprehensive Product Review](../strategy/AI_CTO_SYSTEM_COMPREHENSIVE_REVIEW.md) 是治理 Artifact，不注册为 Module。
 
-当前工作版本为 `v2-codex-native`，发布标签为 `v2.0.0-codex-native`；版本切换是 Git / 文档入口行为，不是新 Module、Phase 或 Lifecycle State。
+当前工作版本为 `v2.1.2`（宿主中立版：Codex / ZCode / Antigravity），v2 基线标签为 `v2.0.0-codex-native`；版本切换和 Plugin 包装是 Git / 分发入口行为，不是新 Module、Phase 或 Lifecycle State。
 
 Capability Governance 的文档治理在 Phase 8.2 完成；Engineering Capability Strategy 与 Roadmap 已定义 Provider 无关的类别、合同、优先级、依赖、人类控制和 `Adopt / Improve / Merge / Deprecate / Remove` 策略动作。P0 Evidence-driven Documentation Assistant 已登记为 `CAP-DOC-0001` 并完成受限内部激活：它只接受任务级确认绑定的 Authorized Source Scope，以 Evidence-first 方式生成只读 Draft Package 并追加 Audit；不读取或写入文件、不接入 Provider/LLM/网络/MCP/CLI、不推进 Knowledge 状态。`ACTIVE` 不等于单次调用授权。当前没有外部 Capability 被安装或激活；自动选择、插件接入和工具调用仍未实现。
 
@@ -129,6 +129,6 @@ Execution Routing Governance 的文档治理和确定性只读 Router 已完成�
 
 Intent Gateway 的文档治理在 Phase 8.5 完成；它只输出建议性 Intent Classification Result。Intent Classifier Runtime、模型调用、自动任务执行、真实 Agent、Tool Calling 与 Automation 均未实现。
 
-Global AI CTO Skill Gateway 是 Intent Gateway 的薄入口扩展，不是独立 Module。其仓库内 Skill 包是唯一权威来源，用户级目录只允许通过受控 NTFS Junction 发现；Skill 负责识别适用请求、优先执行显式退出并渐进加载入口文档，不复制治理语料，也不把设计态 Runtime 或 Capability 变成可调用能力。最终隐式发现行为必须在安装后的新 Codex 对话中验证。
+Global AI CTO Skill Gateway 是 Intent Gateway 的薄入口扩展，不是独立 Module。其仓库内 Skill 包是唯一权威来源；Plugin 是该 Skill 的版本化分发包装，不复制第二套治理语料、Runtime 或 Capability。Skill 负责识别适用请求、优先执行显式退出并渐进加载入口文档；Plugin 不声明 Hooks、Apps、MCP 或外部 Provider，并在 Codex、ZCode 与 Antigravity（AGY）三宿主上保持同一治理权威。最终隐式发现行为必须在安装后的新对话中验证。
 
 Phase 9C-2 已实现并以 12 项本地测试验证 Runtime Foundation MVP：TypeScript + Node.js 24、Repository Port + In-memory Adapter、单 Workflow / Task、Mock Capability、Execution Context、Evidence Contract、Permission / Budget Guard、Execution / Audit 与受控失败状态。Phase 9C-3 在同一 `Agent Runtime` Module 建立 Planner-first 合同；Phase 9C-4 实现 `PlannerAgentPort → DeterministicPlanner`、版本化 `ExecutionPlan`、AgentTask、审批、审计、测试与实现 Gate，并以 25 项本地测试完成 Correction / Review。Agent 只返回 Result + Evidence，默认 `CONFIRM`，Workflow 独占 `WAITING_APPROVAL` 和后续状态推进。Phase 9C-5 已完成 Codex Integration 合同/Review、Mock-only Implementation 与公开 Evidence Acquisition：其 `Completed` 仅表示文档、Mock 与 Evidence 基线完成，Capability Registry Record 仍为 `ABSENT`，Evaluation 为 `BLOCKED`，Admission 为 `REJECT_OR_DEFER`；未完成真实准入、评估、激活或 Codex/API/CLI/MCP/网络接入；Tool Calling 与 Automation 保持 `Planned`。

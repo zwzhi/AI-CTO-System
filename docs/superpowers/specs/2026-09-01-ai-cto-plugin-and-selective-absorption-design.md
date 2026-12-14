@@ -93,6 +93,12 @@ Plugin manifest 使用 Codex 可识别的 `.codex-plugin/plugin.json`，只声�
     "shortDescription": "Governed project work in Codex",
     "longDescription": "Mission-aligned project analysis, engineering governance and evidence-driven continuity for Codex.",
     "category": "Productivity",
+    "developerName": "AI CTO System",
+    "defaultPrompt": [
+      "Analyze this new project idea before coding.",
+      "Continue this project from its current state and evidence.",
+      "Review this change with the appropriate project gates."
+    ],
     "capabilities": ["Skill"]
   }
 }
@@ -109,6 +115,8 @@ Plugin manifest 使用 Codex 可识别的 `.codex-plugin/plugin.json`，只声�
 - Manifesto、Master Plan、Module Registry、V2 Document Index、Active Operating Core、Codex Operating Model；
 - 任务所需的通用治理标准、模板和 `docs/GETTING_STARTED.md`；
 - 不含个人 User Brain、创建者 Project Memory、真实项目目录、项目反馈正文、Secrets、`.git`、工作树和缓存。
+
+真实项目 Evidence（例如包含外部仓库路径的复盘记录）同样属于私有反馈，不进入共享 Plugin；当前构建明确排除 `docs/evolution/SELF_EVOLUTION_REAL_PROJECT_FEEDBACK_EVIDENCE.md` 和 `docs/portfolio/AI_MATRIX_EXTERNAL_PROJECT_RECORD.md`。
 
 用户自己的长期记忆和项目反馈继续保存在自己的 AI CTO System 副本或目标项目中，不进入共享 Plugin 包。
 

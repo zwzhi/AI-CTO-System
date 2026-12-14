@@ -2,6 +2,31 @@
 
 > **Canonical current progress:** This root file is the current AI CTO System progress authority. `docs/DEVELOPMENT_PROGRESS.md` is a legacy historical archive and must not override this file's current status.
 
+## 2026-12-14 AI CTO v2.1.2 Branch Convergence and Antigravity Host Adaptation
+
+### Status
+
+- Classification: `EXTEND_EXISTING_MODULE`
+- Owning surfaces: Layer 5 Global AI CTO Skill Gateway + Host Operating Model
+- Result: `CONVERGENCE_AND_ADAPTATION_COMPLETE`
+- ADR: `ADR-0033-AI-CTO-CODEX-EXECUTION-PLANE-ALIGNMENT`, `ADR-0034-AI-CTO-THIN-PLUGIN-PACKAGING`
+- Execution Authorization: `NONE`
+
+### Completed
+
+- Converged `main` (`v2.1.1` LTA V7.10.0 practices + Apache-2.0 release baseline) and `feature/ai-cto-plugin-integration` (`v2.1.0` selective absorption + thin plugin packaging) into unified `v2.1.2`.
+- Aligned `SKILL.md`, `skills/ai-cto-system/SKILL.md`, `README.md`, `docs/GETTING_STARTED.md`, and `docs/architecture/AI_CTO_CODEX_OPERATING_MODEL.md` to tri-host wording (`Codex / ZCode / Antigravity (AGY)`).
+- Upgraded `scripts/install-ai-cto-skill.ps1` and `tests/ai-cto-skill-installer.test.ps1` with `-TargetHost <codex|zcode|antigravity>` support, installing Antigravity native thin plugin (`~/.gemini/config/plugins/ai-cto-system`) via provenance-bound thin gateway sync (`.antigravity-source.json` + gateway `SKILL.md` without duplicating `docs/`, while Codex/ZCode retain NTFS Junctions).
+
+### Scope Guard
+
+- No Runtime TypeScript (`runtime/`, `self-evolution/`, `optimization-execution/`), Gate, Permission, or Manifesto core rules were altered.
+- `.worktrees/code-modification-capability-mvp` (with uncommitted `.superpowers/sdd/task-1-report.md`) remains untouched.
+
+### Next Action
+
+Run a fresh Antigravity / Codex session pilot to verify implicit auto-intervention and `AI_CTO_MODE: OFF`.
+
 ## 2026-09-01 AI CTO Selective Absorption and Thin Plugin Design
 
 ### Status

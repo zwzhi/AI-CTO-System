@@ -52,7 +52,9 @@ Phase 10 是优化能力框架，不是自动修改自己：它从现有 Runtime
 
 ## 3. Optimization Proposal Contract
 
-Proposal 必须包含 Proposal ID、Problem、Evidence、Current State、Recommendation、Expected Value、Risk、Impact、Rollback、Validation Method。它复用现有 Audit、Evidence、Human Control、Capability Governance 和已有 Gate，不构成新的审批模块。
+Proposal 必须包含 Proposal ID、Problem、Evidence、Current State、Recommendation、Expected Value、Risk、Impact、Rollback、Validation Method、Evidence Count、Independent Task Count、Observation Window 和 Proposal Fingerprint。它复用现有 Audit、Evidence、Human Control、Capability Governance 和已有 Gate，不构成新的审批模块。
+
+`Proposal Fingerprint` 是由项目、问题范围、建议动作、观察窗口和 Evidence 引用组成的稳定摘要。相同 Fingerprint 的活跃 Proposal 不重复创建；Evidence、范围或观察窗口发生实质变化时，才允许形成新的候选。该字段用于去重和追踪，不授予执行权限。
 
 ## 4. Optimization Action Types
 
@@ -61,6 +63,8 @@ Proposal 必须包含 Proposal ID、Problem、Evidence、Current State、Recomme
 ## 5. Value Evaluation Model
 
 每项优化评估新增价值、效率提升、成本变化、复杂度变化、风险变化。不能证明净价值、维护成本可接受和验证方法明确的建议应拒绝或延后。
+
+形成正式 Proposal 前，至少要能回答：观察窗口是什么、关联了多少独立 Task、Evidence 是否跨越一次性事件、是否存在重复 Proposal，以及质量、成本、时延和安全结果是否足以支持建议。数据不足时保持 Observation 或 Candidate Pattern，不升级为全局规则。
 
 ## 6. Human Control Boundary
 

@@ -13,19 +13,19 @@ User Request
   → Evidence / Memory / Handoff
 ```
 
-AI CTO 只在需要治理时介入；低风险普通交流不加载完整治理。Codex Host 负责实际执行，Skill 负责把请求映射到最小充分的 Codex 操作面。
+AI CTO 只在需要治理时介入；低风险普通交流不加载完整治理。当前宿主（Codex / ZCode / Antigravity）负责实际执行，Skill 负责把请求映射到最小充分的宿主操作面。
 
 ## 2. Host Surface 选择
 
-| 任务特征 | 默认 Codex Surface | 必要治理 |
-|---|---|---|
-| 单项目、单任务、局部修改 | 当前项目直接工作区 | Scope、Diff、测试 |
-| 可独立验证的多个子任务 | Subagents / Custom Agents | 角色边界、共享文件冲突、汇总 Evidence |
-| 外部数据或专业工具 | MCP / Plugin | Capability、License、安全、权限、数据边界 |
-| 可暂停的多步骤工作 | Goal / Long-running Work | 完成条件、停止条件、Checkpoint |
-| 定期检查或复盘 | Scheduled Task | 优先 Worktree、窄权限、首次运行人工检查 |
-| 高风险 / 生产影响 | 受控工作区 + Approval | 项目 Gate、Security、Release、Rollback |
-| 模型 / Reasoning 选择 | Codex Host Config / Profile | AI CTO 建议，不伪造已切换事实 |
+| 任务特征 | 默认 Codex Surface | ZCode Surface | Antigravity (AGY) Surface | 必要治理 |
+|---|---|---|---|---|
+| 单项目、单任务、局部修改 | 当前项目直接工作区 | 当前项目直接工作区 | 直接工作区（Plan / Execute 双阶段） | Scope、Diff、测试 |
+| 可独立验证的并行子任务 / L3+ 复审 | Subagents / Custom Agents | Agent 子代理 | `invoke_subagent`（`research` 只读复审 / `self` 隔离 `branch`·`share`）或 `run_workflow` | 角色边界、共享文件冲突、汇总 Evidence |
+| 外部数据、Web UI 或专业工具 | MCP / Plugin | MCP | MCP Servers / `browser` 子代理 / Plugins | Capability、License、安全、权限、数据边界 |
+| 可暂停的多步骤工作 | Goal / Long-running Work | 长任务 | `/goal` + `update_steps` 检查点驱动 | 完成条件、停止条件、Checkpoint |
+| 定期检查或复盘 | Scheduled Task | Cron 与闲时任务 | `schedule` / `/schedule` | 优先 Worktree、窄权限、首次运行人工检查 |
+| 高风险 / 生产影响 | 受控工作区 + Approval | 受控工作区 + Approval | Plan Mode 设计确认 + 分离授权（逐项授权与读回） | 项目 Gate、Security、Release、Rollback |
+| 模型 / Reasoning 选择 | Codex Host Config / Profile | Host Config / Profile | Host Model Selection | AI CTO 建议，不伪造已切换事实 |
 
 ## 3. Context Loading
 

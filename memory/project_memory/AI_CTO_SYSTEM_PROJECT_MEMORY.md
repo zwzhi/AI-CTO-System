@@ -1,5 +1,11 @@
 # AI CTO System Project Memory
 
+## 2026-12-14 AI CTO v2.1.2 Branch Convergence and Antigravity Host Adaptation
+
+- 将 `main`（`v2.1.1` LTA V7.10.0 七条工程实践 + Apache-2.0 开源基线）与 `feature/ai-cto-plugin-integration`（`v2.1.0` 四项选择性吸收与薄 Plugin 包装）收敛为统一版本 `v2.1.2`。
+- 宿主执行面扩展为 Codex / ZCode / Antigravity（AGY）三宿主通用治理入口；新增 `install-ai-cto-skill.ps1 -TargetHost antigravity` 原生薄插件安装路径（通过 `.antigravity-source.json` 来源绑定同步薄网关 `SKILL.md`，不复制 `docs/` 语料、个人记忆与反馈；Codex/ZCode 保持 NTFS Junction）。
+- 本阶段保持 `Execution Authorization: NONE`，不修改 Runtime 核心代码；已完成 `212 / 212` Node 测试、`5 / 5` PowerShell 套件与 Antigravity LS 实时插件发现读回（`hasAiCto=1`），并按分离授权完成 `v2.1.2` 提交、打标与远程同步。
+
 ## 2026-09-01 AI CTO Selective Absorption and Thin Plugin Design
 
 - 已完成对 `JimmyVGDY/codex-long-term-assistant-skills` 的公开快照审查。外部项目明确采用 Plugin-first，并包含多 Skill、Reviewer、Hook、事件链和受控自进化；临时 Git 索引下包级测试 `121 / 121` 通过，缺少 `.git` 的初始压缩包错误属于复现条件限制。

@@ -57,6 +57,8 @@ Optimization Proposal
 
 使用 [`PROJECT_USAGE_FEEDBACK_TEMPLATE.md`](../../templates/PROJECT_USAGE_FEEDBACK_TEMPLATE.md)，分别记录“建议路由”和“实际执行”。不可获得的 Duration、Token、Cost、宿主模型或 Reasoning 必须写 `NOT_CAPTURED`，禁止推测。
 
+同步时必须尽可能绑定 `Project ID + Repository Fingerprint`。Task / Session 只保留脱敏或哈希引用，不能把完整对话、路径或业务标识复制到中央记录；没有可靠指纹时记录 `NOT_CAPTURED`，不得猜测项目身份。
+
 ### Step 3：脱敏
 
 删除或概括：
@@ -80,7 +82,7 @@ Optimization Proposal
 
 - 单个项目、单个案例：只形成 `Observation`。
 - 至少三个可比较案例：可以提出 `Candidate Pattern`，仍不能自动改规则。
-- 多个项目具备稳定的质量、成本、时延和安全结果后：才可形成正式 `Optimization Proposal`。
+- 多个独立 Task、明确观察窗口和稳定的质量、成本、时延及安全结果，并生成唯一 `Proposal Fingerprint` 后，才可形成正式 `Optimization Proposal`。
 - 一次性事件不得直接升级为通用最佳实践；必须标记适用范围与不适用范围。
 
 这些是证据建议，不是新的生命周期 Gate。

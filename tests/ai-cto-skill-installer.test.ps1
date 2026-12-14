@@ -117,6 +117,54 @@ try {
   Assert-True ($conflictRollback.ExitCode -ne 0) 'Unverified rollback must fail.'
   Assert-True (Test-Path -LiteralPath $sentinel) 'Unverified target must remain untouched.'
 
+  $testPluginRoot = Join-Path $testRoot 'agy-plugin'
+  $agySkillDest = Join-Path $testPluginRoot 'skills\ai-cto-system'
+  $agyManifestPath = Join-Path $testPluginRoot 'plugin.json'
+
+  $agyInstall = Invoke-Installer @('-TargetHost', 'antigravity', '-PluginRoot', $testPluginRoot)
+  Assert-Equal $agyInstall.ExitCode 0 "AGY plugin installation must succeed. Output: $($agyInstall.Output)"
+  Assert-True $agyInstall.Output.Contains('INSTALLED') 'AGY first installation must report INSTALLED.'
+  Assert-True (Test-Path -LiteralPath $agyManifestPath -PathType Leaf) 'AGY plugin.json must be created.'
+  $agyManifest = Get-Content -LiteralPath $agyManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  Assert-Equal $agyManifest.name 'ai-cto-system' 'AGY plugin name must be ai-cto-system.'
+  Assert-Equal $agyManifest.version '2.1.2' 'AGY plugin version must be 2.1.2.'
+  Assert-Equal @($agyManifest.suggestedPrompts).Count 3 'AGY plugin must declare 3 suggestedPrompts.'
+  $agyItem = Get-Item -LiteralPath $agySkillDest -Force
+  Assert-True ($null -eq $agyItem.LinkType) 'AGY skill directory must be a real directory for LS plugin discovery.'
+  $agyDestSkill = Join-Path $agySkillDest 'SKILL.md'
+  Assert-True (Test-Path -LiteralPath $agyDestSkill -PathType Leaf) 'AGY SKILL.md must be synced.'
+  $expectedSkillHash = (Get-FileHash -LiteralPath (Join-Path $expectedSource 'SKILL.md') -Algorithm SHA256).Hash
+  $actualSkillHash = (Get-FileHash -LiteralPath $agyDestSkill -Algorithm SHA256).Hash
+  Assert-Equal $actualSkillHash $expectedSkillHash 'AGY synced SKILL.md hash must match canonical source.'
+  $agySourceMarkerPath = Join-Path $testPluginRoot '.antigravity-source.json'
+  Assert-True (Test-Path -LiteralPath $agySourceMarkerPath -PathType Leaf) 'AGY provenance marker must be created.'
+  $agySourceMarker = Get-Content -LiteralPath $agySourceMarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  Assert-Equal $agySourceMarker.canonicalSkillSource (Get-NormalizedPath $expectedSource) 'AGY provenance marker must bind canonicalSkillSource.'
+
+  $agySecond = Invoke-Installer @('-TargetHost', 'antigravity', '-PluginRoot', $testPluginRoot)
+  Assert-Equal $agySecond.ExitCode 0 "AGY second installation must succeed. Output: $($agySecond.Output)"
+  Assert-True $agySecond.Output.Contains('ALREADY_INSTALLED') 'AGY second installation must report ALREADY_INSTALLED.'
+
+  $agyRollback = Invoke-Installer @('-TargetHost', 'antigravity', '-PluginRoot', $testPluginRoot, '-Remove')
+  Assert-Equal $agyRollback.ExitCode 0 "AGY rollback must succeed. Output: $($agyRollback.Output)"
+  Assert-True $agyRollback.Output.Contains('REMOVED') 'AGY rollback must report REMOVED.'
+  Assert-True (-not (Test-Path -LiteralPath $agySkillDest)) 'AGY rollback must remove the Junction.'
+  Assert-True (-not (Test-Path -LiteralPath $testPluginRoot)) 'AGY rollback must clean empty plugin root.'
+  Assert-True (Test-Path -LiteralPath $expectedSource) 'AGY rollback must preserve canonical source.'
+
+  New-Item -ItemType Directory -Path $agySkillDest -Force | Out-Null
+  $agySentinel = Join-Path $agySkillDest 'preserve-agy.txt'
+  Set-Content -LiteralPath $agySentinel -Value 'preserve' -Encoding ASCII
+
+  $agyConflictInstall = Invoke-Installer @('-TargetHost', 'antigravity', '-PluginRoot', $testPluginRoot)
+  Assert-True ($agyConflictInstall.ExitCode -ne 0) 'AGY conflict installation must fail.'
+  Assert-True (Test-Path -LiteralPath $agySentinel) 'AGY conflict contents must remain untouched.'
+  Assert-True (-not (Test-Path -LiteralPath $agyManifestPath)) 'AGY conflict must fail before writing plugin.json.'
+
+  $agyConflictRollback = Invoke-Installer @('-TargetHost', 'antigravity', '-PluginRoot', $testPluginRoot, '-Remove')
+  Assert-True ($agyConflictRollback.ExitCode -ne 0) 'AGY unverified rollback must fail.'
+  Assert-True (Test-Path -LiteralPath $agySentinel) 'AGY unverified target must remain untouched.'
+
   Write-Output 'PASS: AI CTO Skill installer is idempotent and conflict-safe.'
 }
 finally {

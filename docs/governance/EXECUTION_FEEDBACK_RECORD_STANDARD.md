@@ -13,6 +13,9 @@
 | 字段 | 要求 |
 |---|---|
 | Feedback ID | 稳定唯一标识 |
+| Repository Fingerprint | 绑定目标项目仓库的稳定指纹；无法取得时 `NOT_CAPTURED` |
+| Task Reference / Session Reference | 脱敏或哈希后的关联标识；不得保存完整会话或路径 |
+| Source Digest | 反馈来源检查点或快照的摘要；无法取得时 `NOT_CAPTURED` |
 | Task Type / Intent | 用户意图和任务类别 |
 | Requested Scope | 用户明确授权的范围 |
 | Complexity | L0–L4 及判断依据 |
@@ -23,7 +26,10 @@
 | Recommended Skill / Tool | 建议的能力类别；无需求时记录 `NONE` |
 | Actual Skill / Tool | 实际使用；未使用记录 `NONE` |
 | Recommended Model / Reasoning | 模型类别建议与 R0–R4 |
-| Actual Model / Reasoning | 宿主实际使用值；不可见时 `NOT_CAPTURED` |
+| Requested Model Policy | 请求或策略层声明；不代表实际运行模型 |
+| Runtime Model Evidence | 可验证的宿主运行时证据；没有证明时 `UNAVAILABLE` / `NOT_CAPTURED` |
+| Diagnostic Model Observation | 诊断旁证；不能升级为运行时事实 |
+| Actual Model / Reasoning | 兼容性摘要；不可见时 `NOT_CAPTURED` |
 | Recommended Context | 建议加载范围 |
 | Actual Context | 实际读取范围和排除范围 |
 | Start / End / Duration | 时间和采集方式；不可得时 `NOT_CAPTURED` |
@@ -32,6 +38,9 @@
 | Quality Outcome | 验收、测试、返工或用户反馈 Evidence |
 | Routing Deviation | 偏差类型及原因；没有偏差记录 `NONE` |
 | Evidence / Confidence | 来源、适用范围、L1–L4 和限制 |
+| Independent Task Count | 当前观察窗口中可独立关联的 Task 数；无法计算时 `NOT_CAPTURED` |
+| Observation Window | 观察的起止时间和时区；不完整时 `NOT_CAPTURED` |
+| Proposal Fingerprint | 问题、范围、策略和 Evidence 的稳定摘要，用于重复提案检测 |
 | Next Action | 仅记录建议，不授予执行权 |
 
 ## 4. 记录原则
@@ -39,8 +48,9 @@
 1. “建议”和“实际”必须分栏，不能用实际结果反推建议原本正确。
 2. 未采集的 Duration、Token、Cost、Reasoning 或宿主模型字段统一记录 `NOT_CAPTURED`。
 3. 一次案例只形成 Observation 或 Hypothesis，不自动改变默认 Workflow、Model、Skill、Tool、Context 或 Git 策略。
-4. 只有多个可比较案例、质量证据和适用治理审查，才能形成 Evolution Proposal。
-5. 记录必须保留授权范围、敏感数据排除和证据来源，避免为测量效率扩大访问范围。
+4. 至少三个可比较案例可以形成 Candidate Pattern；正式 Evolution Proposal 还必须有多个独立 Task、明确观察窗口、稳定质量/成本/时延/安全 Evidence 和唯一 Proposal Fingerprint。
+5. 相同 Project、问题、策略和 Evidence 的活跃 Proposal 不重复创建；Evidence 实质变化后才允许新观察窗口。
+6. 记录必须保留授权范围、敏感数据排除和证据来源，避免为测量效率扩大访问范围。
 
 ## 5. 最小示例
 

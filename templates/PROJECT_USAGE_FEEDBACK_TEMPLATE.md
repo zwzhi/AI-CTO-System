@@ -9,6 +9,10 @@
 - Feedback ID: `EFF-PROJECT-YYYYMMDD-NNN`
 - Project ID:
 - Project Name:
+- Repository Fingerprint:
+- Task Reference: `HASHED_REFERENCE / NOT_CAPTURED`
+- Session Reference: `HASHED_REFERENCE / NOT_CAPTURED`
+- Source Digest: `HASHED_DIGEST / NOT_CAPTURED`
 - Observation Period:
 - Source Checkpoint:
 - Record Author / Confirmed By:
@@ -37,7 +41,10 @@
 ## 4. Model, Reasoning and Context
 
 - Recommended Model Category:
-- Actual Model: `NOT_CAPTURED` when unavailable
+- Requested Model Policy:
+- Runtime Model Evidence: `NOT_CAPTURED` when unavailable
+- Diagnostic Model Observation: `NOT_CAPTURED` when unavailable
+- Actual Model: `NOT_CAPTURED` when unavailable (legacy summary only)
 - Recommended Reasoning: `R0 / R1 / R2 / R3 / R4`
 - Actual Reasoning: `NOT_CAPTURED` when unavailable
 - Recommended Context:

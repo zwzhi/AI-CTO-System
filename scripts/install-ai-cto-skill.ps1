@@ -1,6 +1,9 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
-  [string]$SkillRoot = (Join-Path $env:USERPROFILE '.codex\skills'),
+  [ValidateSet('codex', 'zcode', 'antigravity')]
+  [string]$TargetHost = 'codex',
+  [string]$SkillRoot = '',
+  [string]$PluginRoot = '',
   [switch]$Remove
 )
 
@@ -46,6 +49,27 @@ function Get-JunctionTarget {
   return Get-NormalizedPath $targetPath
 }
 
+function Write-Utf8NoBom {
+  param(
+    [Parameter(Mandatory = $true)][string]$Path,
+    [Parameter(Mandatory = $true)][string]$Content
+  )
+
+  $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+  [System.IO.File]::WriteAllText($Path, $Content, $utf8NoBom)
+}
+
+function Remove-DirectoryIfEmpty {
+  param([Parameter(Mandatory = $true)][string]$Path)
+
+  if (Test-Path -LiteralPath $Path -PathType Container) {
+    $entries = @(Get-ChildItem -LiteralPath $Path -Force)
+    if ($entries.Count -eq 0) {
+      Remove-Item -LiteralPath $Path -Force
+    }
+  }
+}
+
 try {
   $repositoryRoot = Get-NormalizedPath (Split-Path -Parent $PSScriptRoot)
   $source = Get-NormalizedPath (Join-Path $repositoryRoot 'skills\ai-cto-system')
@@ -61,6 +85,212 @@ try {
   }
   if (-not (Test-Path -LiteralPath $metadataFile -PathType Leaf)) {
     throw "Canonical Skill source is missing agents/openai.yaml: $metadataFile"
+  }
+
+  $useAntigravityPlugin = ($TargetHost -eq 'antigravity') -and [string]::IsNullOrWhiteSpace($SkillRoot)
+
+  if ($useAntigravityPlugin) {
+    if ([string]::IsNullOrWhiteSpace($PluginRoot)) {
+      $PluginRoot = Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system'
+    }
+    $normalizedPluginRoot = Get-NormalizedPath $PluginRoot
+    $skillsDir = Get-NormalizedPath (Join-Path $normalizedPluginRoot 'skills')
+    $destination = Get-NormalizedPath (Join-Path $skillsDir 'ai-cto-system')
+    $sourceMarkerPath = Join-Path $normalizedPluginRoot '.antigravity-source.json'
+    $destSkillFile = Join-Path $destination 'SKILL.md'
+    $destAgentsDir = Join-Path $destination 'agents'
+    $destMetadataFile = Join-Path $destAgentsDir 'openai.yaml'
+    $sourceSkillHash = (Get-FileHash -LiteralPath $skillFile -Algorithm SHA256).Hash
+    $sourceMetaHash = (Get-FileHash -LiteralPath $metadataFile -Algorithm SHA256).Hash
+
+    if (-not (Test-PathInside $destination $normalizedPluginRoot)) {
+      throw 'Discovery path escaped the configured Antigravity plugin root.'
+    }
+
+    function Test-AgyGatewayVerified {
+      param([Parameter(Mandatory = $true)][string]$DestPath, [Parameter(Mandatory = $true)][string]$MarkerPath, [Parameter(Mandatory = $true)][string]$CanonicalSource)
+
+      if (-not (Test-Path -LiteralPath $MarkerPath -PathType Leaf)) {
+        return $false
+      }
+      try {
+        $marker = Get-Content -LiteralPath $MarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($marker.canonicalSkillSource -ne $CanonicalSource) {
+          return $false
+        }
+      }
+      catch {
+        return $false
+      }
+      $allowedFiles = @('SKILL.md', 'agents\openai.yaml')
+      $actualFiles = @(Get-ChildItem -LiteralPath $DestPath -Recurse -File -Force | ForEach-Object {
+        $_.FullName.Substring($DestPath.Length).TrimStart('\')
+      })
+      foreach ($rel in $actualFiles) {
+        if ($allowedFiles -notcontains $rel) {
+          return $false
+        }
+      }
+      return $true
+    }
+
+    $existing = Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
+
+    if ($Remove) {
+      if ($null -eq $existing -and -not (Test-Path -LiteralPath $normalizedPluginRoot)) {
+        Write-Output 'NOT_INSTALLED'
+        Write-Output "Source: $source"
+        Write-Output "PluginRoot: $normalizedPluginRoot"
+        Write-Output "Discovery: $destination"
+        exit 0
+      }
+
+      if ($null -eq $existing) {
+        throw "Refusing to remove an unverified discovery path: $destination"
+      }
+
+      $existingTarget = Get-JunctionTarget $existing
+      if ($null -ne $existingTarget) {
+        if ($existingTarget -ne $source) {
+          throw "Refusing to remove an unverified discovery path: $destination"
+        }
+        [System.IO.Directory]::Delete($destination, $false)
+      }
+      else {
+        if (-not (Test-AgyGatewayVerified -DestPath $destination -MarkerPath $sourceMarkerPath -CanonicalSource $source)) {
+          throw "Refusing to remove an unverified discovery path: $destination"
+        }
+        if (Test-Path -LiteralPath $destMetadataFile -PathType Leaf) {
+          Remove-Item -LiteralPath $destMetadataFile -Force
+        }
+        Remove-DirectoryIfEmpty -Path $destAgentsDir
+        if (Test-Path -LiteralPath $destSkillFile -PathType Leaf) {
+          Remove-Item -LiteralPath $destSkillFile -Force
+        }
+        Remove-DirectoryIfEmpty -Path $destination
+      }
+
+      if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
+        throw 'Canonical Skill source was unexpectedly affected during rollback.'
+      }
+
+      foreach ($generatedName in @('plugin.json', 'README.md', '.antigravity-source.json')) {
+        $generatedPath = Join-Path $normalizedPluginRoot $generatedName
+        if (Test-Path -LiteralPath $generatedPath -PathType Leaf) {
+          Remove-Item -LiteralPath $generatedPath -Force
+        }
+      }
+      Remove-DirectoryIfEmpty -Path $skillsDir
+      Remove-DirectoryIfEmpty -Path $normalizedPluginRoot
+
+      Write-Output 'REMOVED'
+      Write-Output "Source: $source"
+      Write-Output "PluginRoot: $normalizedPluginRoot"
+      Write-Output "Discovery: $destination"
+      exit 0
+    }
+
+    $wasVerifiedRealDir = $false
+    if ($null -ne $existing) {
+      $existingTarget = Get-JunctionTarget $existing
+      if ($null -ne $existingTarget) {
+        if ($existingTarget -ne $source) {
+          throw "Refusing to replace a conflicting discovery path: $destination"
+        }
+        [System.IO.Directory]::Delete($destination, $false)
+      }
+      else {
+        if (-not (Test-AgyGatewayVerified -DestPath $destination -MarkerPath $sourceMarkerPath -CanonicalSource $source)) {
+          throw "Refusing to replace a conflicting discovery path: $destination"
+        }
+        $wasVerifiedRealDir = $true
+      }
+    }
+
+    $isCurrent = $false
+    if ($wasVerifiedRealDir -and (Test-Path -LiteralPath $destSkillFile -PathType Leaf) -and (Test-Path -LiteralPath $destMetadataFile -PathType Leaf)) {
+      $destSkillHash = (Get-FileHash -LiteralPath $destSkillFile -Algorithm SHA256).Hash
+      $destMetaHash = (Get-FileHash -LiteralPath $destMetadataFile -Algorithm SHA256).Hash
+      if ($destSkillHash -eq $sourceSkillHash -and $destMetaHash -eq $sourceMetaHash) {
+        $isCurrent = $true
+      }
+    }
+
+    if (-not (Test-Path -LiteralPath $normalizedPluginRoot)) {
+      New-Item -ItemType Directory -Path $normalizedPluginRoot -Force | Out-Null
+    }
+    if (-not (Test-Path -LiteralPath $skillsDir)) {
+      New-Item -ItemType Directory -Path $skillsDir -Force | Out-Null
+    }
+    if (-not (Test-Path -LiteralPath $destination)) {
+      New-Item -ItemType Directory -Path $destination -Force | Out-Null
+    }
+    if (-not (Test-Path -LiteralPath $destAgentsDir)) {
+      New-Item -ItemType Directory -Path $destAgentsDir -Force | Out-Null
+    }
+
+    $manifestObj = [ordered]@{
+      name = 'ai-cto-system'
+      displayName = 'AI CTO System'
+      version = '2.1.2'
+      description = 'Governed AI CTO project-work entry for Antigravity, Codex, and ZCode.'
+      author = [ordered]@{
+        name = 'AI CTO System'
+      }
+      repository = 'https://github.com/zwzhi/AI-CTO-System'
+      suggestedPrompts = @(
+        '我想做一个新项目，请先按 AI CTO System 做 Idea 分析，不要直接编码。',
+        '请接管当前项目，先完成 Onboarding 扫描、文档恢复和健康评估，不修改代码。',
+        '继续当前项目，读取 PROJECT_STATE.md 与 PROJECT_MEMORY.md 并推进下一个已授权任务。'
+      )
+    }
+    $manifestJson = ($manifestObj | ConvertTo-Json -Depth 4) + "`n"
+    Write-Utf8NoBom -Path (Join-Path $normalizedPluginRoot 'plugin.json') -Content $manifestJson
+
+    $readmeText = @(
+      '# AI CTO System (Antigravity Thin Plugin)',
+      '',
+      'This plugin is a thin discovery wrapper for the canonical `skills/ai-cto-system` gateway.',
+      'It contains only the provenance-bound gateway entry (`SKILL.md` and `agents/openai.yaml`) and no personal memory, project feedback, secrets, hooks, or duplicate governance corpus.',
+      ''
+    ) -join "`n"
+    Write-Utf8NoBom -Path (Join-Path $normalizedPluginRoot 'README.md') -Content $readmeText
+
+    [System.IO.File]::Copy($skillFile, $destSkillFile, $true)
+    [System.IO.File]::Copy($metadataFile, $destMetadataFile, $true)
+
+    $markerObj = [ordered]@{
+      canonicalRepositoryRoot = $repositoryRoot
+      canonicalSkillSource = $source
+      skillSha256 = $sourceSkillHash
+      metadataSha256 = $sourceMetaHash
+      version = '2.1.2'
+    }
+    $markerJson = ($markerObj | ConvertTo-Json -Depth 4) + "`n"
+    Write-Utf8NoBom -Path $sourceMarkerPath -Content $markerJson
+
+    if ($isCurrent) {
+      Write-Output 'ALREADY_INSTALLED'
+      Write-Output "Source: $source"
+      Write-Output "PluginRoot: $normalizedPluginRoot"
+      Write-Output "Discovery: $destination"
+      exit 0
+    }
+
+    Write-Output 'INSTALLED'
+    Write-Output "Source: $source"
+    Write-Output "PluginRoot: $normalizedPluginRoot"
+    Write-Output "Discovery: $destination"
+    exit 0
+  }
+
+  if ([string]::IsNullOrWhiteSpace($SkillRoot)) {
+    if ($TargetHost -eq 'zcode') {
+      $SkillRoot = Join-Path $env:USERPROFILE '.zcode\skills'
+    }
+    else {
+      $SkillRoot = Join-Path $env:USERPROFILE '.codex\skills'
+    }
   }
 
   $normalizedSkillRoot = Get-NormalizedPath $SkillRoot

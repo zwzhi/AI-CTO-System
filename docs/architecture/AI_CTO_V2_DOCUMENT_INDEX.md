@@ -22,6 +22,8 @@ Read these first for current system work:
 
 面向新用户的安装、路径配置和首次使用示例见 [`docs/GETTING_STARTED.md`](../GETTING_STARTED.md)。它是用户入口，不覆盖 Manifesto、Master Plan、Module Registry 或项目状态权威。
 
+Plugin 分发只作为现有 Skill Gateway 的包装；它不创建新的治理权威或执行层。Plugin 的白名单、私有数据排除和回滚边界见 [`AI CTO Plugin 与选择性吸收设计规格`](../superpowers/specs/2026-09-01-ai-cto-plugin-and-selective-absorption-design.md)。
+
 ## 3. Reference Layer
 
 Load only when the task reaches the concern:

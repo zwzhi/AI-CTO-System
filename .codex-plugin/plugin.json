@@ -1,0 +1,24 @@
+{
+  "name": "ai-cto-system",
+  "version": "2.1.2",
+  "description": "Governed AI CTO project-work entry for Codex",
+  "author": {
+    "name": "AI CTO System"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "AI CTO System",
+    "shortDescription": "Governed project work in Codex",
+    "longDescription": "Mission-aligned project analysis, engineering governance and evidence-driven continuity for Codex.",
+    "category": "Productivity",
+    "developerName": "AI CTO System",
+    "defaultPrompt": [
+      "Analyze this new project idea before coding.",
+      "Continue this project from its current state and evidence.",
+      "Review this change with the appropriate project gates."
+    ],
+    "capabilities": [
+      "Skill"
+    ]
+  }
+}

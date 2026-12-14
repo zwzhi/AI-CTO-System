@@ -1,6 +1,6 @@
 # ADR-0034：AI CTO System 采用薄 Plugin 分发，不复制执行层
 
-- **状态：** Accepted for Design
+- **状态：** Accepted
 - **日期：** 2026-09-01
 - **决策者：** AI CTO System 发起人、AI CTO
 
@@ -49,6 +49,8 @@ AI CTO System 已完成 Governance Plane、Codex Execution Plane 对齐、Portab
 - 现有 Skill、安装器和 `212 / 212` Node 回归保持通过；
 - 完成安装、重复安装、升级、冲突、回滚和 Fresh Session 验证；
 - Plugin 失败时保留 `NOT_AVAILABLE` / `NOT_READY`，不冒充 Runtime 或 Capability 已执行。
+
+当前实现证据：Plugin manifest validator、白名单 package test、PowerShell 5.1/7 builder 验证、解压后制品 validator、隐私扫描、全量 Node 回归、本地 marketplace 安装读回和旧 Junction 移除均通过；`v2.1.0` 候选包 `<workspace-parent>/dist/ai-cto-system-v2.1.0.zip`（SHA-256 `26B83CFA0F2225147C3DB7638F5345B9E0D6EFAD4A771BCFD218E61C9794D39C`）已通过白名单与隐私扫描。`v2.1.2` 进一步收敛分支并将该薄 Plugin 模式扩展至 Antigravity（AGY）原生宿主（`~/.gemini/config/plugins/ai-cto-system` 仅通过 `.antigravity-source.json` 来源绑定同步薄网关入口 `SKILL.md` 与 `agents/openai.yaml`，不复制 `docs/` 语料，不新增 Runtime、Hook 或 MCP；Codex/ZCode 仍使用 NTFS Junction）。Fresh Session 宿主发现仍需在新对话中单独验证。
 
 ## 参考
 
