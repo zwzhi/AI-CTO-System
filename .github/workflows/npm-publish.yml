@@ -50,7 +50,7 @@ jobs:
 
       - name: Publish dry-run (manual dispatch)
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run != false
-        run: npm publish --dry-run --access public
+        run: npm pack --dry-run
 
       - name: Publish to npm with provenance
         if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)
