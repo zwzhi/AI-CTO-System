@@ -34,18 +34,22 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`AI CTO System v3.3.1 — Deterministic Architecture Probe & Gate CLI
+  console.log(`AI CTO System v3.3.2 — Deterministic Architecture Probe & Gate CLI
 
-Usage:
-  node bin/ai-cto.mjs inspect [dir] [--json] [--top N]
-  node bin/ai-cto.mjs init [dir] [--tier S|M|L] [--lang zh|en] [--with-claude-md] [--dry-run] [--json]
-  node bin/ai-cto.mjs gate [dir] [--stage design|delivery|handoff] [--json]
-  node bin/ai-cto.mjs distill [dir] [--lang zh|en] [--json]`);
+Usage (npx ai-cto-system / ai-cto / node bin/ai-cto.mjs):
+  npx ai-cto-system inspect [dir] [--json] [--top N]
+  npx ai-cto-system init [dir] [--tier S|M|L] [--lang zh|en] [--with-claude-md] [--dry-run] [--json]
+  npx ai-cto-system gate [dir] [--stage design|delivery|handoff] [--json]
+  npx ai-cto-system distill [dir] [--lang zh|en] [--json]`);
 }
 
 function main() {
   const { positionals, flags } = parseArgs(process.argv.slice(2));
   const cmd = positionals[0];
+  if (flags.version || cmd === '--version' || cmd === '-v') {
+    console.log('3.3.2');
+    process.exit(0);
+  }
   if (!cmd || flags.help || cmd === '--help' || cmd === '-h') {
     printHelp();
     process.exit(0);

@@ -101,7 +101,7 @@ if [[ "$TARGET_HOST" == "antigravity" && -z "$SKILL_ROOT" ]]; then
 {
   "name": "ai-cto-system",
   "displayName": "AI CTO System",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "description": "Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
   "author": {
     "name": "AI CTO System"
@@ -125,7 +125,7 @@ EOF
 {
   "canonicalRepositoryRoot": "$REPO_ROOT",
   "canonicalSkillSource": "$SOURCE_DIR",
-  "version": "3.3.1"
+  "version": "3.3.2"
 }
 EOF
   echo "INSTALLED"

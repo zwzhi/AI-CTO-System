@@ -57,4 +57,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 
 ## 6. Version Baseline
 
-当前版本：**`v3.3.1`**（新增 Electron 渲染层 / Node 模块 8 跳传递边界探针与 `KN-ARCH-003`、官方 npm 包 `ai-cto-system`、Claude Code / Cursor 适配、Bash 安装器与 CI 徽章；保持全仓双语镜像与主动经验捕手）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.3.2`**（新增 `--version` / `-v` 与 `npx` 帮助指引，打通 GitHub Actions OIDC 免密钥自动发布与 SLSA 溯源认证；延续 Electron 8 跳边界探针、`KN-ARCH-003`、五宿主适配与全仓双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

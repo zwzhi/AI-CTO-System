@@ -1,6 +1,6 @@
 {
   "name": "ai-cto-system",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "description": "Principal Architect & deterministic codebase probe/gate CLI and Agent Skill for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
   "license": "Apache-2.0",
   "author": "zwzhi",
