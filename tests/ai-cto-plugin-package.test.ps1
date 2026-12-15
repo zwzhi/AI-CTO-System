@@ -21,9 +21,10 @@ $builderPath = Join-Path $root 'scripts\build-ai-cto-plugin.ps1'
 Assert-True (Test-Path -LiteralPath $manifestPath -PathType Leaf) 'Plugin manifest must exist.'
 Assert-True (Test-Path -LiteralPath $builderPath -PathType Leaf) 'Plugin builder must exist.'
 
+$pkg = Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 Assert-True ($manifest.name -eq 'ai-cto-system') 'Plugin name must be canonical.'
-Assert-True ($manifest.version -eq '3.3.3') 'Plugin version must be 3.3.3.'
+Assert-True ($manifest.version -eq $pkg.version) "Plugin version must match package.json ($($pkg.version))."
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'hooks')) 'Plugin must not declare hooks.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'apps')) 'Plugin must not declare apps.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'mcpServers')) 'Plugin must not declare MCP servers.'

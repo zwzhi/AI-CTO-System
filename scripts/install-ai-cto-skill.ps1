@@ -249,10 +249,11 @@ try {
       New-Item -ItemType Directory -Path $destAgentsDir -Force | Out-Null
     }
 
+    $pkgVersion = ((Get-Content -LiteralPath (Join-Path $repositoryRoot 'package.json') -Raw -Encoding UTF8) | ConvertFrom-Json).version
     $manifestObj = [ordered]@{
       name = 'ai-cto-system'
       displayName = 'AI CTO System'
-      version = '3.3.3'
+      version = $pkgVersion
       description = 'Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
       logo = 'assets/logo.png'
       author = [ordered]@{
@@ -294,7 +295,7 @@ try {
       canonicalSkillSource = $source
       skillSha256 = $sourceSkillHash
       metadataSha256 = $sourceMetaHash
-      version = '3.3.3'
+      version = $pkgVersion
     }
     $markerJson = ($markerObj | ConvertTo-Json -Depth 4) + "`n"
     Write-Utf8NoBom -Path $sourceMarkerPath -Content $markerJson

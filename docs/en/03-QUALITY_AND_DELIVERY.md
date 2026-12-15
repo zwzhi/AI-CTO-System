@@ -21,6 +21,11 @@
 ### Step 4: Static Gate Check
 - Run `node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs gate <target-dir> --stage delivery` to block tracked `.env`, hardcoded secrets, and unresolved conflict markers (`STATIC_GATE_ONLY` complements but never replaces runtime tests).
 
+## 1.5 Minimal Clean Subagent Review Packet & Isolation Honesty (L3/L4)
+- **5-Item Clean Input Packet (No Parent Conversation History)**: When dispatching an `L3/L4` independent reviewer subagent, never copy full parent chat reasoning into its context (prevents anchoring bias and token waste). Pass only ① task goal & edit scope, ② concrete `git diff` or planned edits, ③ statically coupled files, ④ target `AGENTS.md` / relevant `ADR` redlines, and ⑤ unverified items.
+- **Single-Round Batch Clustering (No Interleaved Review-and-Edit)**: Enforce the 1-round P0 cap (data corruption, security leaks, irreversible prod blockers only), deduplicate and cluster findings by root cause before editing; any subsequent code edit invalidates the prior review packet and test evidence, requiring re-verification on final artifacts.
+- **Honest Read-Only Isolation Labeling**: Label as `system-readonly` only when the subagent sandbox physically blocks writes; when read-only relies solely on prompt instructions, label honestly as `logical-readonly`, and never present main-agent self-checks as an independent review.
+
 ## 2. Atomic Rollback Release & 4-Item Post-Deploy Readback
 
 ### 2.1 Pre-Release Checks

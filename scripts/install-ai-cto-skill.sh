@@ -97,12 +97,13 @@ if [[ "$TARGET_HOST" == "antigravity" && -z "$SKILL_ROOT" ]]; then
     fi
   fi
 
+  PKG_VERSION="$(grep -o '"version":[[:space:]]*"[^"]*"' "$REPO_ROOT/package.json" | head -n 1 | cut -d'"' -f4)"
   mkdir -p "$DEST/agents"
-  cat > "$PLUGIN_ROOT/plugin.json" <<'EOF'
+  cat > "$PLUGIN_ROOT/plugin.json" <<EOF
 {
   "name": "ai-cto-system",
   "displayName": "AI CTO System",
-  "version": "3.3.3",
+  "version": "$PKG_VERSION",
   "description": "Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
   "logo": "assets/logo.png",
   "author": {
@@ -131,7 +132,7 @@ EOF
 {
   "canonicalRepositoryRoot": "$REPO_ROOT",
   "canonicalSkillSource": "$SOURCE_DIR",
-  "version": "3.3.3"
+  "version": "$PKG_VERSION"
 }
 EOF
   echo "INSTALLED"

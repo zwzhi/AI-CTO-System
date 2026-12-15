@@ -127,7 +127,8 @@ try {
   Assert-True (Test-Path -LiteralPath $agyManifestPath -PathType Leaf) 'AGY plugin.json must be created.'
   $agyManifest = Get-Content -LiteralPath $agyManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
   Assert-Equal $agyManifest.name 'ai-cto-system' 'AGY plugin name must be ai-cto-system.'
-  Assert-Equal $agyManifest.version '3.3.3' 'AGY plugin version must be 3.3.3.'
+  $expectedVersion = ((Get-Content -LiteralPath (Join-Path $repoRoot 'package.json') -Raw -Encoding UTF8) | ConvertFrom-Json).version
+  Assert-Equal $agyManifest.version $expectedVersion "AGY plugin version must match package.json ($expectedVersion)."
   Assert-Equal @($agyManifest.suggestedPrompts).Count 3 'AGY plugin must declare 3 suggestedPrompts.'
   $agyItem = Get-Item -LiteralPath $agySkillDest -Force
   Assert-True ($null -eq $agyItem.LinkType) 'AGY skill directory must be a real directory for LS plugin discovery.'

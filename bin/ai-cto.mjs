@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectProject, formatInspectReport } from '../lib/inspect.mjs';
@@ -9,6 +10,7 @@ import { distillProject, formatDistillReport } from '../lib/distill.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const CTO_ROOT = path.resolve(__dirname, '..');
+const PKG_VERSION = JSON.parse(fs.readFileSync(path.join(CTO_ROOT, 'package.json'), 'utf8')).version;
 
 function parseArgs(argv) {
   const positionals = [];
@@ -34,7 +36,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`AI CTO System v3.3.3 — Deterministic Architecture Probe & Gate CLI
+  console.log(`AI CTO System v${PKG_VERSION} — Deterministic Architecture Probe & Gate CLI
 
 Usage (npx ai-cto-system / ai-cto / node bin/ai-cto.mjs):
   npx ai-cto-system inspect [dir] [--json] [--top N]
@@ -47,7 +49,7 @@ function main() {
   const { positionals, flags } = parseArgs(process.argv.slice(2));
   const cmd = positionals[0];
   if (flags.version || cmd === '--version' || cmd === '-v') {
-    console.log('3.3.3');
+    console.log(PKG_VERSION);
     process.exit(0);
   }
   if (!cmd || flags.help || cmd === '--help' || cmd === '-h') {

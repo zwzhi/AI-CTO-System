@@ -57,4 +57,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 
 ## 6. Version Baseline
 
-当前版本：**`v3.3.3`**（新增小白液态玻璃官方图标与多端插件元数据，支持 GitHub Actions OIDC 自动发布与 SLSA 溯源认证；延续 Electron 8 跳边界探针、`KN-ARCH-003`、五宿主适配与全仓双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.4.0`**（新增 `PROJECT_STATE.md` 落后提交/文件漂移探针、独立复审子代理最小干净上下文包与只读诚实契约、`package.json` 单一真源版本自动对账；延续小白液态玻璃官方图标、OIDC 自动发布、Electron 8 跳边界探针与五宿主双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

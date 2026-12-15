@@ -426,3 +426,73 @@ test('CLI-10 inspect and delivery gate block direct and transitive node:* runtim
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('CLI-11 inspect tracks PROJECT_STATE.md commit/file drift, handoff gate warns (<10) and blocks (>=10) same-day commits, and --version matches package.json', () => {
+  const pkgVersion = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).version;
+  const verRes = runCli(['--version']);
+  assert.equal(verRes.status, 0);
+  assert.equal(verRes.stdout.trim(), pkgVersion);
+
+  const dir = makeTempRepo('ai-cto-v34-drift-');
+  try {
+    fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Drift App\n', 'utf8');
+    fs.writeFileSync(path.join(dir, 'PROJECT_STATE.md'), '# State\n- baseline: init\n', 'utf8');
+    fs.writeFileSync(path.join(dir, 'app.js'), 'export const v = 0;\n', 'utf8');
+    execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'init state'], { cwd: dir, stdio: 'ignore' });
+
+    for (let i = 1; i <= 2; i++) {
+      fs.writeFileSync(path.join(dir, 'app.js'), `export const v = ${i};\n`, 'utf8');
+      execFileSync('git', ['add', 'app.js'], { cwd: dir, stdio: 'ignore' });
+      execFileSync('git', ['commit', '-m', `feat ${i}`], { cwd: dir, stdio: 'ignore' });
+    }
+
+    const inspect2 = runCli(['inspect', dir, '--json']);
+    assert.equal(inspect2.status, 0);
+    const data2 = JSON.parse(inspect2.stdout);
+    assert.ok(data2.governance.stateDrift, 'governance.stateDrift must be present');
+    assert.equal(data2.governance.stateDrift.anchorFile, 'PROJECT_STATE.md');
+    assert.equal(data2.governance.stateDrift.commitsBehind, 2);
+    assert.ok(data2.governance.stateDrift.driftedFileCount >= 1);
+    assert.equal(data2.governance.stateDrift.reverifyRequired, true);
+
+    const gateWarn = runCli(['gate', dir, '--stage', 'handoff', '--json']);
+    assert.equal(gateWarn.status, 0, 'handoff gate should still pass when <10 commits behind');
+    const warnData = JSON.parse(gateWarn.stdout);
+    assert.ok(warnData.warnings.some((w) => w.includes('2 commit(s)')), 'handoff gate must warn about commit drift');
+
+    for (let i = 3; i <= 10; i++) {
+      fs.writeFileSync(path.join(dir, 'app.js'), `export const v = ${i};\n`, 'utf8');
+      execFileSync('git', ['add', 'app.js'], { cwd: dir, stdio: 'ignore' });
+      execFileSync('git', ['commit', '-m', `feat ${i}`], { cwd: dir, stdio: 'ignore' });
+    }
+
+    const inspect10 = runCli(['inspect', dir, '--json']);
+    assert.equal(inspect10.status, 0);
+    const data10 = JSON.parse(inspect10.stdout);
+    assert.equal(data10.governance.staleness, 'STALE_10C');
+    assert.equal(data10.governance.stateDrift.commitsBehind, 10);
+
+    const gateBlock = runCli(['gate', dir, '--stage', 'handoff', '--json']);
+    assert.equal(gateBlock.status, 1, 'handoff gate must block when PROJECT_STATE.md is >=10 commits behind');
+    assert.equal(JSON.parse(gateBlock.stdout).result, 'GATE_BLOCKED');
+
+    // Refresh PROJECT_STATE.md
+    fs.writeFileSync(path.join(dir, 'PROJECT_STATE.md'), '# State\n- baseline: v10 refreshed\n', 'utf8');
+    execFileSync('git', ['add', 'PROJECT_STATE.md'], { cwd: dir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'refresh state'], { cwd: dir, stdio: 'ignore' });
+
+    const inspectClean = runCli(['inspect', dir, '--json']);
+    assert.equal(inspectClean.status, 0);
+    const cleanData = JSON.parse(inspectClean.stdout);
+    assert.equal(cleanData.governance.staleness, 'CURRENT');
+    assert.equal(cleanData.governance.stateDrift.commitsBehind, 0);
+
+    const gatePass = runCli(['gate', dir, '--stage', 'handoff', '--json']);
+    assert.equal(gatePass.status, 0);
+    assert.equal(JSON.parse(gatePass.stdout).result, 'GATE_PASSED');
+  }
+  finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -124,4 +124,12 @@ foreach ($md in $mdFiles) {
   }
 }
 
+$pkgVersion = ((Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -Encoding UTF8) | ConvertFrom-Json).version
+$codexManifest = (Get-Content -LiteralPath (Join-Path $root '.codex-plugin\plugin.json') -Raw -Encoding UTF8) | ConvertFrom-Json
+Assert-True ($codexManifest.version -eq $pkgVersion) "Codex plugin manifest version ($($codexManifest.version)) must match package.json ($pkgVersion)."
+foreach ($verDoc in @('README.md', 'README_EN.md', 'SKILL.md', 'docs\GETTING_STARTED.md', 'docs\en\GETTING_STARTED.md')) {
+  $verText = Get-Content -LiteralPath (Join-Path $root $verDoc) -Raw -Encoding UTF8
+  Assert-True ($verText.Contains("v$pkgVersion")) "Version drift: $verDoc must reference v$pkgVersion (matching package.json)."
+}
+
 Write-Output 'PASS: v3.0 playbooks, templates, user_brain, knowledge cards, and links are valid.'
