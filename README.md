@@ -1,5 +1,9 @@
 **语言 / Language**: 简体中文 | [English](./README_EN.md)
 
+<p align="left">
+  <img src="./assets/logo.png" width="88" height="88" alt="AI CTO System Logo" />
+</p>
+
 # AI CTO System
 
 [![CI](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml/badge.svg)](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml)
@@ -8,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.3.2`）。
+> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.3.3`）。
 >
 > *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI (`--lang zh|en`).*
 
@@ -264,6 +268,6 @@ node bin/ai-cto.mjs distill /path/to/project --lang zh
 
 ## 版本演进与许可证
 
-- **当前版本**：**`v3.3.2`**（新增 `--version` 与 `npx` 帮助指引，接通 GitHub Actions OIDC Trusted Publishing 免密钥自动发布与 SLSA 溯源认证；延续 Electron 8 跳边界探针、`KN-ARCH-003`、五宿主适配与全仓双语 `zh-CN` / `en` 对齐）。
+- **当前版本**：**`v3.3.3`**（新增小白液态玻璃系列官方图标与多端插件元数据，持续通过 GitHub Actions OIDC 免密钥发布至 npm 并签发 SLSA 溯源认证；延续 Electron 8 跳边界探针、`KN-ARCH-003`、五宿主适配与全仓双语 `zh-CN` / `en` 对齐）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。

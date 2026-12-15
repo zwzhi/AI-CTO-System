@@ -78,7 +78,7 @@ function Assert-PackageSafe {
 }
 
 $repositoryRoot = Get-NormalizedPath (Split-Path -Parent $PSScriptRoot)
-$version = '3.3.2'
+$version = '3.3.3'
 $packageName = "ai-cto-system-v$version"
 if ([string]::IsNullOrWhiteSpace($OutputPath)) {
   $OutputPath = Join-Path (Join-Path (Split-Path -Parent $repositoryRoot) 'dist') "$packageName.zip"
@@ -103,6 +103,7 @@ try {
 
   $directories = @(
     '.codex-plugin',
+    'assets',
     'skills\ai-cto-system',
     'bin',
     'lib',

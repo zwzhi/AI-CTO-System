@@ -1,5 +1,9 @@
 > **Language / 语言**: [简体中文](./README.md) | English
 
+<p align="left">
+  <img src="./assets/logo.png" width="88" height="88" alt="AI CTO System Logo" />
+</p>
+
 # AI CTO System
 
 [![CI](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml/badge.svg)](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml)
@@ -8,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.3.2`).
+> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.3.3`).
 
 **Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
 
@@ -122,6 +126,6 @@ See [Getting Started (EN)](./docs/en/GETTING_STARTED.md) for full setup and chat
 
 ## Versioning & License
 
-- **Current Sealed Version**: **`v3.3.2`** (CLI `--version` & `npx` help usage, GitHub Actions OIDC Trusted Publishing with SLSA provenance, 8-hop Electron boundary probe + `KN-ARCH-003`, 5-host adaptation, and full `zh-CN` / `en` parity).
+- **Current Sealed Version**: **`v3.3.3`** (Official Liquid Glass brand icon & enriched marketplace metadata, GitHub Actions OIDC Trusted Publishing with SLSA provenance, 8-hop Electron boundary probe + `KN-ARCH-003`, 5-host adaptation, and full `zh-CN` / `en` parity).
 - **Historical Archive**: `v2.1.2` full legacy governance docs & mock runtime preserved permanently via Git tag `v2.1.2`.
 - **License**: [Apache License 2.0](./LICENSE).

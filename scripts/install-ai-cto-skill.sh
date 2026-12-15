@@ -80,7 +80,8 @@ if [[ "$TARGET_HOST" == "antigravity" && -z "$SKILL_ROOT" ]]; then
       exit 1
     fi
     rm -rf "$DEST"
-    rm -f "$PLUGIN_ROOT/plugin.json" "$PLUGIN_ROOT/README.md" "$MARKER"
+    rm -f "$PLUGIN_ROOT/plugin.json" "$PLUGIN_ROOT/README.md" "$MARKER" "$PLUGIN_ROOT/assets/logo.png" "$PLUGIN_ROOT/assets/logo.svg"
+    rmdir "$PLUGIN_ROOT/assets" 2>/dev/null || true
     rmdir "$SKILLS_DIR" 2>/dev/null || true
     rmdir "$PLUGIN_ROOT" 2>/dev/null || true
     echo "REMOVED"
@@ -101,8 +102,9 @@ if [[ "$TARGET_HOST" == "antigravity" && -z "$SKILL_ROOT" ]]; then
 {
   "name": "ai-cto-system",
   "displayName": "AI CTO System",
-  "version": "3.3.2",
+  "version": "3.3.3",
   "description": "Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
+  "logo": "assets/logo.png",
   "author": {
     "name": "AI CTO System"
   },
@@ -121,11 +123,15 @@ This plugin is a thin discovery wrapper for the canonical `skills/ai-cto-system`
 EOF
   cp "$SOURCE_DIR/SKILL.md" "$DEST/SKILL.md"
   cp "$SOURCE_DIR/agents/openai.yaml" "$DEST/agents/openai.yaml"
+  if [[ -f "$REPO_ROOT/assets/logo.png" ]]; then
+    mkdir -p "$PLUGIN_ROOT/assets"
+    cp "$REPO_ROOT/assets/logo.png" "$PLUGIN_ROOT/assets/logo.png"
+  fi
   cat > "$MARKER" <<EOF
 {
   "canonicalRepositoryRoot": "$REPO_ROOT",
   "canonicalSkillSource": "$SOURCE_DIR",
-  "version": "3.3.2"
+  "version": "3.3.3"
 }
 EOF
   echo "INSTALLED"

@@ -34,7 +34,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`AI CTO System v3.3.2 — Deterministic Architecture Probe & Gate CLI
+  console.log(`AI CTO System v3.3.3 — Deterministic Architecture Probe & Gate CLI
 
 Usage (npx ai-cto-system / ai-cto / node bin/ai-cto.mjs):
   npx ai-cto-system inspect [dir] [--json] [--top N]
@@ -47,7 +47,7 @@ function main() {
   const { positionals, flags } = parseArgs(process.argv.slice(2));
   const cmd = positionals[0];
   if (flags.version || cmd === '--version' || cmd === '-v') {
-    console.log('3.3.2');
+    console.log('3.3.3');
     process.exit(0);
   }
   if (!cmd || flags.help || cmd === '--help' || cmd === '-h') {

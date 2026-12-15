@@ -23,7 +23,7 @@ Assert-True (Test-Path -LiteralPath $builderPath -PathType Leaf) 'Plugin builder
 
 $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
 Assert-True ($manifest.name -eq 'ai-cto-system') 'Plugin name must be canonical.'
-Assert-True ($manifest.version -eq '3.3.2') 'Plugin version must be 3.3.2.'
+Assert-True ($manifest.version -eq '3.3.3') 'Plugin version must be 3.3.3.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'hooks')) 'Plugin must not declare hooks.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'apps')) 'Plugin must not declare apps.'
 Assert-True (-not ($manifest.PSObject.Properties.Name -contains 'mcpServers')) 'Plugin must not declare MCP servers.'
@@ -46,6 +46,8 @@ try {
     'README_EN.md',
     'package.json',
     '.codex-plugin\plugin.json',
+    'assets\logo.svg',
+    'assets\logo.png',
     'skills\ai-cto-system\SKILL.md',
     'skills\ai-cto-system\agents\openai.yaml',
     'bin\ai-cto.mjs',

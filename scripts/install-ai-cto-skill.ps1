@@ -193,12 +193,13 @@ try {
         throw 'Canonical Skill source was unexpectedly affected during rollback.'
       }
 
-      foreach ($generatedName in @('plugin.json', 'README.md', '.antigravity-source.json')) {
+      foreach ($generatedName in @('plugin.json', 'README.md', '.antigravity-source.json', 'assets\logo.png', 'assets\logo.svg')) {
         $generatedPath = Join-Path $normalizedPluginRoot $generatedName
         if (Test-Path -LiteralPath $generatedPath -PathType Leaf) {
           Remove-Item -LiteralPath $generatedPath -Force
         }
       }
+      Remove-DirectoryIfEmpty -Path (Join-Path $normalizedPluginRoot 'assets')
       Remove-DirectoryIfEmpty -Path $skillsDir
       Remove-DirectoryIfEmpty -Path $normalizedPluginRoot
 
@@ -251,8 +252,9 @@ try {
     $manifestObj = [ordered]@{
       name = 'ai-cto-system'
       displayName = 'AI CTO System'
-      version = '3.3.2'
+      version = '3.3.3'
       description = 'Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
+      logo = 'assets/logo.png'
       author = [ordered]@{
         name = 'AI CTO System'
       }
@@ -265,6 +267,15 @@ try {
     }
     $manifestJson = ($manifestObj | ConvertTo-Json -Depth 4) + "`n"
     Write-Utf8NoBom -Path (Join-Path $normalizedPluginRoot 'plugin.json') -Content $manifestJson
+
+    $logoFile = Join-Path $repositoryRoot 'assets\logo.png'
+    if (Test-Path -LiteralPath $logoFile -PathType Leaf) {
+      $destAssetsDir = Join-Path $normalizedPluginRoot 'assets'
+      if (-not (Test-Path -LiteralPath $destAssetsDir)) {
+        New-Item -ItemType Directory -Path $destAssetsDir -Force | Out-Null
+      }
+      [System.IO.File]::Copy($logoFile, (Join-Path $destAssetsDir 'logo.png'), $true)
+    }
 
     $readmeText = @(
       '# AI CTO System (Antigravity Thin Plugin)',
@@ -283,7 +294,7 @@ try {
       canonicalSkillSource = $source
       skillSha256 = $sourceSkillHash
       metadataSha256 = $sourceMetaHash
-      version = '3.3.2'
+      version = '3.3.3'
     }
     $markerJson = ($markerObj | ConvertTo-Json -Depth 4) + "`n"
     Write-Utf8NoBom -Path $sourceMarkerPath -Content $markerJson
