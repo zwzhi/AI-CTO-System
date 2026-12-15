@@ -34,7 +34,7 @@ function parseArgs(argv) {
 }
 
 function printHelp() {
-  console.log(`AI CTO System v3.3.0 — Deterministic Architecture Probe & Gate CLI
+  console.log(`AI CTO System v3.3.1 — Deterministic Architecture Probe & Gate CLI
 
 Usage:
   node bin/ai-cto.mjs inspect [dir] [--json] [--top N]

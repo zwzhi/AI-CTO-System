@@ -3,11 +3,12 @@
 # AI CTO System
 
 [![CI](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml/badge.svg)](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/ai-cto-system?color=cb3837&logo=npm)](https://www.npmjs.com/package/ai-cto-system)
 [![Release](https://img.shields.io/github/v/release/zwzhi/AI-CTO-System?color=blue)](https://github.com/zwzhi/AI-CTO-System/releases)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.3.0`).
+> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.3.1`).
 
 **Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
 
@@ -75,7 +76,7 @@ See [bin/ai-cto.mjs](./bin/ai-cto.mjs) and [ADR-0003](./docs/en/adr/ADR-0003-V3-
 
 ### 5. 3-Layer Documentation & Anti-Amnesia Memory System
 - **Layer 1 · Single-Project Living Docs ([templates/en/](./templates/en/))**: `AGENTS.md` (3-min map & redlines), `PROJECT_STATE.md` (runtime baseline, `WONT_FIX_FOR_NOW` list, and top **Session Handoff Block**), `PROJECT_MEMORY.md` (append-only rules & postmortems), `docs/adr/`, and `.gitignore`d `SECRETS.local.md`.
-- **Layer 2 · Cross-Project Sanitized Knowledge Base ([knowledge_base/en/](./knowledge_base/en/README.md))**: 8 `VERIFIED` production cards covering shared-host isolation, irreversible IM cards, unique-key pagination, prod-only DB rollback tx tests, control-group falsification & 4-item deploy readback, zero-secret PII logs, Windows dual-shell compatibility, and advisory AI / monolith edits.
+- **Layer 2 · Cross-Project Sanitized Knowledge Base ([knowledge_base/en/](./knowledge_base/en/README.md))**: 9 `VERIFIED` production cards covering shared-host isolation, irreversible IM cards, Electron renderer/Node boundary isolation, unique-key pagination, prod-only DB rollback tx tests, control-group falsification & 4-item deploy readback, zero-secret PII logs, Windows dual-shell compatibility, and advisory AI / monolith edits.
 - **Layer 3 · Personal Engineering Brain (`memory/user_brain/` & [evaluations/project_usage/](./evaluations/project_usage/README.md))**: 5 user-profile files kept private during plugin packaging. Includes **Proactive Lesson Capture** (on non-trivial bug/incident fixes, AI summarizes a 1-line sanitized lesson and asks to save) under the **4-Tier Self-Evolution Boundary** (`<=20` logical cards; frozen safety constitution).
 
 ### 6. Falsification QA & Atomic Rollback Deployment
@@ -106,6 +107,9 @@ bash ./scripts/install-ai-cto-skill.sh --host all
 ```
 
 ```bash
+# Zero-install via npx (or after npm i -g ai-cto-system)
+npx ai-cto-system inspect /path/to/project
+
 node bin/ai-cto.mjs inspect /path/to/project
 node bin/ai-cto.mjs init /path/to/project --tier M --lang en --with-claude-md
 node bin/ai-cto.mjs gate /path/to/project --stage delivery
@@ -118,6 +122,6 @@ See [Getting Started (EN)](./docs/en/GETTING_STARTED.md) for full setup and chat
 
 ## Versioning & License
 
-- **Current Sealed Version**: **`v3.3.0`** (Native **Claude Code / Cursor** adaptation, POSIX Bash installer, `--with-claude-md` bridge, GitHub Actions CI badges, and full `zh-CN` / `en` parity).
+- **Current Sealed Version**: **`v3.3.1`** (8-hop Electron renderer/Node boundary probe + `KN-ARCH-003`, official `ai-cto-system` npm package + `npx` zero-install usage, 5-host adaptation, and full `zh-CN` / `en` parity).
 - **Historical Archive**: `v2.1.2` full legacy governance docs & mock runtime preserved permanently via Git tag `v2.1.2`.
 - **License**: [Apache License 2.0](./LICENSE).

@@ -3,11 +3,12 @@
 # AI CTO System
 
 [![CI](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml/badge.svg)](https://github.com/zwzhi/AI-CTO-System/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/ai-cto-system?color=cb3837&logo=npm)](https://www.npmjs.com/package/ai-cto-system)
 [![Release](https://img.shields.io/github/v/release/zwzhi/AI-CTO-System?color=blue)](https://github.com/zwzhi/AI-CTO-System/releases)
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.3.0`）。
+> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.3.1`）。
 >
 > *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI (`--lang zh|en`).*
 
@@ -141,9 +142,10 @@ flowchart TD
 - **`SECRETS.local.md`**：仅存本机且自动写入 `.gitignore` 的凭据索引，仓库与对话中只提键名。
 
 #### 第二层：跨项目脱敏实战避坑库（[knowledge_base/](./knowledge_base/README.md) & [经验卡模板](./templates/KNOWLEDGE_CARD_TEMPLATE.md)）
-沉淀自真实生产项目踩坑（经严格脱敏，可随插件安全分发），当前内置 **8 张已验证避坑卡**：
+沉淀自真实生产项目踩坑（经严格脱敏，可随插件安全分发），当前内置 **9 张已验证避坑卡**：
 - [KN-ARCH-001](./knowledge_base/KN-ARCH-001-shared-server-and-db-isolation.md)：多项目共享单机与数据库隔离红线、磁盘 `<10%` 熔断与原子切换回滚
 - [KN-ARCH-002](./knowledge_base/KN-ARCH-002-notification-and-workflow-blast-radius.md)：不可撤回消息沙箱覆写、批处理全量失败告警与低代码写表防坑
+- [KN-ARCH-003](./knowledge_base/KN-ARCH-003-electron-renderer-node-boundary.md)：Electron / 双端构建的渲染层与 Node 内置模块硬隔离（支持 8 跳传递引入追踪拦截）
 - [KN-DATA-001](./knowledge_base/KN-DATA-001-deterministic-pagination-and-silent-refresh.md)：唯一键兜底分页排序与列表静默增量刷新保滚动位置
 - [KN-DATA-002](./knowledge_base/KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md)：无独立预发与迁移漂移下的 Schema 变更纪律及真库事务回滚测试
 - [KN-QUAL-001](./knowledge_base/KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md)：旧构建对照组失败复现与发版后四项硬读回
@@ -201,7 +203,7 @@ AI-CTO-System/
 │   ├── GETTING_STARTED.md
 │   └── adr/                         # ADR-0001..0003 核心架构决策记录
 ├── templates/                       # AGENTS / PROJECT_STATE / PROJECT_MEMORY / ADR / KNOWLEDGE_CARD
-├── knowledge_base/                  # 8 张脱敏生产实战避坑卡（KN-*）
+├── knowledge_base/                  # 9 张脱敏生产实战避坑卡（KN-*）
 ├── memory/user_brain/               # 5 份个人研发画像（分发插件时自动隔离）
 ├── evaluations/project_usage/       # 经授权的项目使用反馈归档边界说明
 ├── scripts/                         # install-ai-cto-skill.ps1/.sh / build-ai-cto-plugin.ps1
@@ -235,6 +237,9 @@ bash ./scripts/install-ai-cto-skill.sh --host all
 ### 2. 日常使用 CLI 探针
 
 ```bash
+# 免克隆一键体检（通过 npm / npx 直接运行）
+npx ai-cto-system inspect /path/to/project
+
 # 只读体检任意项目（技术栈、>1500/3000 行巨石文件、密钥/SQL 泄露红线、治理新鲜度）
 node bin/ai-cto.mjs inspect /path/to/project
 
@@ -259,6 +264,6 @@ node bin/ai-cto.mjs distill /path/to/project --lang zh
 
 ## 版本演进与许可证
 
-- **当前版本**：**`v3.3.0`**（新增 **Claude Code / Cursor** 原生适配、POSIX Bash 安装器、`--with-claude-md` 桥接与 GitHub Actions 跨平台 CI 徽章；保持全仓中英双语 `zh-CN` / `en` 对齐）。
+- **当前版本**：**`v3.3.1`**（新增 Electron 渲染层 / Node 模块 8 跳传递边界探针与 `KN-ARCH-003`、发布官方 `ai-cto-system` npm 包并补充 `npx` 免安装入口；延续 **Antigravity / Claude Code / Cursor / Codex / ZCode** 五宿主适配与全仓双语 `zh-CN` / `en` 对齐）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。

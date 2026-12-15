@@ -15,6 +15,7 @@
 |---|---|---|---|---|
 | `KN-ARCH-001` | `ARCH` | `VERIFIED` | 多项目共享服务器 / 共享数据库容器 | [共享单机与数据库隔离红线](./KN-ARCH-001-shared-server-and-db-isolation.md) |
 | `KN-ARCH-002` | `ARCH` | `VERIFIED` | 外部消息卡片 / 定时批处理 / 低代码集成流 | [不可撤回通知与批处理爆炸半径控制](./KN-ARCH-002-notification-and-workflow-blast-radius.md) |
+| `KN-ARCH-003` | `ARCH` | `VERIFIED` | Electron / 双包构建渲染层与 Node 边界 | [渲染层与 Node 内置模块硬隔离](./KN-ARCH-003-electron-renderer-node-boundary.md) |
 | `KN-DATA-001` | `DATA` | `VERIFIED` | 分页列表接口 / 实时 SSE 刷新前端 | [唯一键兜底分页与静默刷新](./KN-DATA-001-deterministic-pagination-and-silent-refresh.md) |
 | `KN-DATA-002` | `DATA` | `VERIFIED` | 无预发环境 / 迁移历史漂移的生产库 | [生产库 Schema 变更与事务回滚测试](./KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md) |
 | `KN-QUAL-001` | `QUAL` | `VERIFIED` | Bug 修复回归 / 构建发版上线 | [旧构建对照组复现与发版四项硬读回](./KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md) |

@@ -372,3 +372,57 @@ test('CLI-09 init --with-claude-md generates non-destructive CLAUDE.md bridge po
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('CLI-10 inspect and delivery gate block direct and transitive node:* runtime leaks in src/renderer while allowing type-only and browser-safe shared imports', () => {
+  const dir = makeTempRepo('ai-cto-v33-boundary-');
+  try {
+    fs.mkdirSync(path.join(dir, 'src', 'utils'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'src', 'core'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'src', 'shared'), { recursive: true });
+    fs.mkdirSync(path.join(dir, 'src', 'renderer'), { recursive: true });
+
+    fs.writeFileSync(path.join(dir, 'AGENTS.md'), '# Boundary App\n', 'utf8');
+    fs.writeFileSync(path.join(dir, 'src', 'utils', 'hash.ts'), "import { createHash } from 'node:crypto';\nexport const sha = (s: string) => createHash('sha256').update(s).digest('hex');\n", 'utf8');
+    fs.writeFileSync(path.join(dir, 'src', 'core', 'updater.ts'), "import { sha } from '../utils/hash.ts';\nexport const checkHash = (s: string) => sha(s);\n", 'utf8');
+    fs.writeFileSync(path.join(dir, 'src', 'shared', 'semver.ts'), 'export const isNewer = (a: string, b: string) => a > b;\n', 'utf8');
+    fs.writeFileSync(
+      path.join(dir, 'src', 'renderer', 'App.tsx'),
+      "import type { Stats } from 'node:fs';\nimport { checkHash } from '@core/updater.ts';\nexport const ok = (x: Stats | null) => Boolean(x) || checkHash('1') !== '';\n",
+      'utf8',
+    );
+    execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'add transitive node leak'], { cwd: dir, stdio: 'ignore' });
+
+    const inspectBad = runCli(['inspect', dir, '--json']);
+    assert.equal(inspectBad.status, 0);
+    const badData = JSON.parse(inspectBad.stdout);
+    assert.equal(badData.securityAndHygiene.boundaryFindings.length, 1);
+    assert.equal(badData.securityAndHygiene.boundaryFindings[0].file, 'src/renderer/App.tsx');
+    assert.ok(badData.securityAndHygiene.boundaryFindings[0].detail.includes('node:crypto'));
+
+    const gateBlocked = runCli(['gate', dir, '--stage', 'delivery', '--json']);
+    assert.equal(gateBlocked.status, 1, 'delivery gate must block transitive node:* leak in renderer');
+    assert.equal(JSON.parse(gateBlocked.stdout).result, 'GATE_BLOCKED');
+
+    // Fix: point renderer to browser-safe @shared/semver.ts while keeping type-only node:fs import
+    fs.writeFileSync(
+      path.join(dir, 'src', 'renderer', 'App.tsx'),
+      "import type { Stats } from 'node:fs';\nimport { isNewer } from '@shared/semver.ts';\nexport const ok = (x: Stats | null) => Boolean(x) || isNewer('2', '1');\n",
+      'utf8',
+    );
+    execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'ignore' });
+    execFileSync('git', ['commit', '-m', 'fix boundary to shared'], { cwd: dir, stdio: 'ignore' });
+
+    const inspectGood = runCli(['inspect', dir, '--json']);
+    assert.equal(inspectGood.status, 0);
+    const goodData = JSON.parse(inspectGood.stdout);
+    assert.equal(goodData.securityAndHygiene.boundaryFindings.length, 0);
+
+    const gatePassed = runCli(['gate', dir, '--stage', 'delivery', '--json']);
+    assert.equal(gatePassed.status, 0, 'delivery gate must pass once renderer uses browser-safe shared helper');
+    assert.equal(JSON.parse(gatePassed.stdout).result, 'GATE_PASSED');
+  }
+  finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});

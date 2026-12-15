@@ -251,7 +251,7 @@ try {
     $manifestObj = [ordered]@{
       name = 'ai-cto-system'
       displayName = 'AI CTO System'
-      version = '3.3.0'
+      version = '3.3.1'
       description = 'Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
       author = [ordered]@{
         name = 'AI CTO System'
@@ -283,7 +283,7 @@ try {
       canonicalSkillSource = $source
       skillSha256 = $sourceSkillHash
       metadataSha256 = $sourceMetaHash
-      version = '3.3.0'
+      version = '3.3.1'
     }
     $markerJson = ($markerObj | ConvertTo-Json -Depth 4) + "`n"
     Write-Utf8NoBom -Path $sourceMarkerPath -Content $markerJson

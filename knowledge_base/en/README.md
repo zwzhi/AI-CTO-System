@@ -15,6 +15,7 @@
 |---|---|---|---|---|
 | `KN-ARCH-001` | `ARCH` | `VERIFIED` | Multi-project shared VM / DB container | [Shared Host & DB Isolation](./KN-ARCH-001-shared-server-and-db-isolation.md) |
 | `KN-ARCH-002` | `ARCH` | `VERIFIED` | Outbound IM cards / batch jobs / low-code write flows | [Irreversible Notifications & Batch Blast Radius](./KN-ARCH-002-notification-and-workflow-blast-radius.md) |
+| `KN-ARCH-003` | `ARCH` | `VERIFIED` | Electron / dual-bundle renderer & Node boundary | [Renderer & Node Built-in Isolation](./KN-ARCH-003-electron-renderer-node-boundary.md) |
 | `KN-DATA-001` | `DATA` | `VERIFIED` | Paginated APIs / SSE live-refresh tables | [Deterministic Key Pagination & Silent Refresh](./KN-DATA-001-deterministic-pagination-and-silent-refresh.md) |
 | `KN-DATA-002` | `DATA` | `VERIFIED` | Prod-only DB / drifted migration history | [Prod-Only Schema Changes & Rollback Tx Testing](./KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md) |
 | `KN-QUAL-001` | `QUAL` | `VERIFIED` | Bugfix regression / build & release | [Control-Group Falsification & 4-Item Deploy Readback](./KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md) |
