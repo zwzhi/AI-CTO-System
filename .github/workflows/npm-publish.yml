@@ -1,0 +1,57 @@
+name: Publish to npm (OIDC Trusted Publishing)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run npm publish --dry-run instead of publishing'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish ai-cto-system via OIDC
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Ensure npm >= 11.5.1 for OIDC Trusted Publishing
+        run: |
+          NPM_VER="$(npm -v)"
+          echo "Detected npm: $NPM_VER"
+          if ! node -e "const [a,b,c]=process.argv[1].split('.').map(Number); process.exit((a>11 || (a===11 && (b>5 || (b===5 && c>=1)))) ? 0 : 1)" "$NPM_VER"; then
+            npm install -g npm@latest
+            echo "Upgraded npm to: $(npm -v)"
+          fi
+
+      - name: Verify release tag matches package.json version
+        if: github.event_name == 'release'
+        run: |
+          PKG_VER="$(node -p "require('./package.json').version")"
+          TAG_NAME="${{ github.event.release.tag_name }}"
+          if [[ "$TAG_NAME" != "v$PKG_VER" ]]; then
+            echo "Tag $TAG_NAME does not match package.json version v$PKG_VER" >&2
+            exit 1
+          fi
+
+      - name: Run CLI test suite
+        run: npm test
+
+      - name: Publish dry-run (manual dispatch)
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run != false
+        run: npm publish --dry-run --access public
+
+      - name: Publish to npm with provenance
+        if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.dry_run == false)
+        run: npm publish --provenance --access public
