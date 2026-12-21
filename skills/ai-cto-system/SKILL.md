@@ -3,7 +3,7 @@ name: ai-cto-system
 description: "Automatically use when a user presents a new product or AI project idea, asks to review or take over an existing project, requests a material feature, architecture, delivery, maintenance, or portfolio decision, or explicitly asks for AI CTO System. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill."
 ---
 
-# AI CTO System v3.3 Gateway
+# AI CTO System Gateway
 
 Use this Skill as a thin, high-signal entry gateway into the AI CTO System (Principal Architect & Quality Gatekeeper). Keep the target project repository as the authority and load only the Playbook and context required for the current route.
 
@@ -46,7 +46,7 @@ The context column is an allowed scope, not an eager-loading checklist. Load eac
 
 Use `L0` for ordinary conversation or explanation with no project-state dependency. Use `L1` for confirmed, local, low-risk and reversible work; `L2` for normal engineering with an approved requirement and design; `L3` for module-level, data-model, or high-coupling change requiring design or impact analysis; and `L4` for a new project, project takeover, major architecture, production-risk, or cross-project decision.
 
-Risk, security, sensitive data, permission, irreversibility, unresolved ADR conflict and Gate triggers may raise the route. Preference, convenience and process completeness cannot lower a mandatory control. Using this Skill does not itself raise a request to L3 or L4. Classify by change blast radius rather than file size alone (copy, styling, or isolated read-only tweaks inside >1500-line files remain L1/L2), and cap L3 pre-implementation subagent review at one round focused only on P0 data, security, or irreversible production blockers.
+Risk, security, sensitive data, permission, irreversibility, unresolved ADR conflict and Gate triggers may raise the route. Preference, convenience and process completeness cannot lower a mandatory control. Using this Skill does not itself raise a request to L3 or L4. Classify by change blast radius rather than file size alone (copy, styling, or isolated read-only tweaks inside >1500-line files remain L1/L2), and cap L3 independent subagent review at one round (pre-implementation for unapproved schema/contracts, or pre-delivery against explicit intent + settled decisions + real git diff) focused on P0 data, security, or irreversible blockers, auto-fixing deterministic mechanical issues locally and parking only ask-user product-intent calls.
 
 For L0, use ordinary handling without AI CTO context or a route line.
 
@@ -103,9 +103,9 @@ When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over gu
 5. State the current result, confidence, evidence gaps, and next authorized action.
 6. Evidence freshness: bind Evidence to target files and time; if files change afterward, mark Evidence stale and re-verify before Gate or delivery.
 7. Separated authorization: `commit`, `push`, deploy/release, restart/migration, and data writes each require explicit authorization, execution, real readback, and reporting.
-8. Risk-based review & stops: for L3+ or high-risk work, run an independent pre-implementation subagent review (1-3 risk angles); stop immediately on conflicting evidence, unknown impact, or out-of-scope actions.
+8. Risk-based review & stops: for L3+ or high-risk work, run one independent P0 subagent review (pre-implementation for unapproved schema/contracts, or pre-delivery on explicit intent + settled decisions + real git diff; auto-fix mechanical defects locally and escalate only ask-user intent decisions); stop immediately on conflicting evidence, unknown impact, or out-of-scope actions.
 9. Handoff, privacy & response: update minimal checkpoints in `PROJECT_STATE.md` (re-verify against disk on resume), never store secrets/tokens/raw transcripts/full diffs in Memory, and use one-line routing for L1-L2 vs full contract for L3-L4/Gates.
-10. Proactive lesson capture & self-evolution boundary: auto-update target-project state/memory in-workspace; ONLY when resolving a non-trivial root-cause bug, production incident, third-party/infra pitfall, or user workflow correction (never on routine CRUD/copy edits), proactively summarize a 1-line sanitized lesson at the end of the reply and ask if the user wants it saved to global `knowledge_base/` or `User Brain` (write cross-repo only after explicit user approval, respecting the <=20-card cap and keeping `zh-CN` and `en` mirrors in sync; never self-modify core safety/opt-out/routing constitution rules).
+10. Proactive lesson capture & self-evolution boundary: auto-update target-project state/memory in-workspace (keeping `AGENTS.md`/`CLAUDE.md` concise via prune-over-append); ONLY when resolving a non-trivial root-cause bug, production incident, third-party/infra pitfall, user workflow correction, or human review/acceptance catching an AI-missed defect (never on routine CRUD/copy edits), calibrate project `PROJECT_MEMORY.md` / concise `AGENTS.md` immediately and proactively summarize a 1-line sanitized lesson at the end of the reply asking if the user wants it saved to global `knowledge_base/` or `User Brain` (write cross-repo only after explicit user approval, respecting the <=20-card cap and keeping `zh-CN` and `en` mirrors in sync; never self-modify core safety/opt-out/routing constitution rules).
 
 ## Host execution plane
 

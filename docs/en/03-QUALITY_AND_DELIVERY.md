@@ -14,16 +14,20 @@
 - **Backend / Data Changes**: Execute API calls inside a real database transaction ending in `ROLLBACK` (zero leftover data); never rely solely on mocks or type checks to claim SQL/ORM correctness.
 - **Frontend / UI Changes**: Drive complete user flows in a real headless browser (e.g., Playwright), verifying real network responses, scroll-position preservation on silent refresh, and zero mobile viewport overflow.
 - **AI Feature Changes**: Run fixed evaluation sets checking output structure, explicit failure alerting (never mark batch `401`/timeout as success), token cost, and hallucination guardrails.
+- **No Source-Grep Fake Tests**: When testing runtime business logic (APIs, DB queries, state machines, UI), never write fake tests that merely open/read/grep/regex-match business implementation source code, function names, or AST shapes (dead code can match too), and never copy the implementation's own formula as the expected value. Invoke real executable interfaces and assert observable behavior against an independent oracle (reading file text is valid ONLY when the file itself is an owned public output, declarative config, or prompt/protocol contract).
 
-### Step 3: Final-Artifact Re-verification
-- Compilers (e.g., `tsc`) preserve comments and any edit changes output artifacts and hashes. **After ANY source edit (even a 1-line comment), rebuild and re-run full regression on the final build artifacts**—never tweak a line post-test and ship directly.
+### Step 3: Two-Tier Final-Artifact Re-verification
+- Compilers (e.g., `tsc`) preserve comments and any edit invalidates prior test evidence, requiring a fresh rebuild. Decouple verification into two tiers to prevent test-pipeline gridlock:
+  1. **Routine Coding & Local Commits / PRs**: Rebuild and run **targeted verification on affected modules + `ai-cto gate --stage delivery`**;
+  2. **Pre-Deploy & Production Releases**: Rebuild and run the **full repository regression suite** on the final build artifacts—never tweak a line post-test and ship directly.
 
 ### Step 4: Static Gate Check
 - Run `node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs gate <target-dir> --stage delivery` to block tracked `.env`, hardcoded secrets, and unresolved conflict markers (`STATIC_GATE_ONLY` complements but never replaces runtime tests).
 
-## 1.5 Minimal Clean Subagent Review Packet & Isolation Honesty (L3/L4)
-- **5-Item Clean Input Packet (No Parent Conversation History)**: When dispatching an `L3/L4` independent reviewer subagent, never copy full parent chat reasoning into its context (prevents anchoring bias and token waste). Pass only ① task goal & edit scope, ② concrete `git diff` or planned edits, ③ statically coupled files, ④ target `AGENTS.md` / relevant `ADR` redlines, and ⑤ unverified items.
-- **Single-Round Batch Clustering (No Interleaved Review-and-Edit)**: Enforce the 1-round P0 cap (data corruption, security leaks, irreversible prod blockers only), deduplicate and cluster findings by root cause before editing; any subsequent code edit invalidates the prior review packet and test evidence, requiring re-verification on final artifacts.
+## 1.5 Independent Adversarial Review, Worktree Isolation & 3-Way Triage (L3/L4)
+- **Disposable Git Worktree Isolation**: When the main working tree has unrelated uncommitted edits, a local dev server is active, or executing `L3/L4` high-risk validation/parallel work, prefer running edits, review, and tests inside a disposable `git worktree` so the active workspace stays untouched; clean up the temporary worktree immediately upon merge or termination.
+- **Intent + Settled-Decisions Clean Packet & Adversarial Separation**: Trigger the single `L3/L4` independent review round where risk actually lands (pre-implementation for unapproved schema/contracts; pre-delivery against real `git diff` for settled designs). Never copy parent chat reasoning into the reviewer's context—pass only ① **original user intent + settled tradeoffs and explicit exclusions (prevents flagging deliberate choices as bugs)**, ② concrete `git diff` or planned edits, ③ statically coupled files, ④ target `AGENTS.md` / relevant `ADR` redlines, and ⑤ unverified items. Prefer a **cross-model or adversarial reviewer stance** when the host supports it, and keep reviewer and fixer roles separate (a fix turn never certifies its own patch).
+- **3-Way Triage (`no-op` / `auto-fix` / `ask-user`) & No Nitpick Dumps**: After single-round clustering, route findings into three buckets and **never dump verbose fragmented review comments onto the user**—① `no-op` (informational only, do not block); ② `auto-fix` (deterministic mechanical defects that preserve intent, such as missing null guards, type errors, or unsynced state docs: resolve and re-verify locally in the latest build without interrupting the user); ③ `ask-user` (challenges intent, alters product behavior, ambiguous scope, or out-of-bounds expansion: **never auto-resolve silently**—park for human judgment; once decided by the human, that ruling becomes top-priority fact for all later steps and may not be reversed).
 - **Honest Read-Only Isolation Labeling**: Label as `system-readonly` only when the subagent sandbox physically blocks writes; when read-only relies solely on prompt instructions, label honestly as `logical-readonly`, and never present main-agent self-checks as an independent review.
 
 ## 2. Atomic Rollback Release & 4-Item Post-Deploy Readback
@@ -39,5 +43,5 @@
 3. **Health & Read-Only Probe**: Call health endpoints and key read-only routes (cleaning up any temporary test session with zero residue).
 4. **Logs & Side Effects**: Inspect post-restart logs for new errors and confirm external push counters/schedules were not unexpectedly triggered.
 
-## 3. Minimal Delivery Summary Contract
-Every delivery report must honestly state three items: ① **What changed** (files/build summary); ② **How it was verified** (real pass/fail counts & control-group evidence); ③ **What remains unverified & residual risks**.
+## 3. Absent-Reviewer Delivery & PR Summary Contract
+Whether delivering in chat or opening a team PR, write a concise summary an absent decision-maker can judge in 1 minute (never dump fragmented review comments): ① **Original intent, deliberate tradeoffs & change summary** (files/build); ② **Verified evidence** (real pass/fail counts, control-group outcome, and summary of mechanical issues auto-fixed locally); ③ **Unverified items, authorized overrides & sole human-decision risks**—environment/hardware-blocked checks (with explicit reason) or human-approved overrides over failing checks must be listed honestly and **never whitewashed as a clean full pass**.

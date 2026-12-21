@@ -1,6 +1,6 @@
 {
   "name": "ai-cto-system",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "description": "Principal Architect & Quality Gatekeeper entry for Antigravity, Claude Code, Cursor, Codex, and ZCode",
   "author": {
     "name": "AI CTO System"
@@ -9,7 +9,7 @@
   "interface": {
     "displayName": "AI CTO System",
     "shortDescription": "Pragmatic AI CTO & Architecture Probe",
-    "longDescription": "Principal Architect & Deterministic Quality Gatekeeper for AI coding agents (Antigravity, Claude Code, Cursor, Codex, ZCode): L0-L4 blast-radius routing, first-principles 3-option framing & pre-mortem, Tier S/M/L architecture baselines, 3-layer project memory with 9 production pitfall cards, falsification QA gates, and a zero-dependency Node.js probe CLI.",
+    "longDescription": "Principal Architect & Deterministic Quality Gatekeeper for AI coding agents (Antigravity, Claude Code, Cursor, Codex, ZCode): L0-L4 blast-radius routing, first-principles 3-option framing & pre-mortem, Tier S/M/L architecture baselines, 3-layer project memory with 11 production pitfall cards, falsification QA gates, and a zero-dependency Node.js probe CLI.",
     "category": "Productivity",
     "developerName": "AI CTO System",
     "brandColor": "#0F172A",

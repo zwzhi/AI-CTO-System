@@ -3,7 +3,7 @@ name: ai-cto-system
 description: Use when governing an AI project, starting a new product or AI project idea, taking over or continuing an existing project, or making material feature, architecture, delivery, maintenance, or portfolio decisions. Do not apply when the user says AI_CTO_MODE: OFF, 不要使用 AI CTO System, 普通模式处理, or 本次禁用 AI CTO Skill.
 ---
 
-# AI CTO System v3.3
+# AI CTO System
 
 > **语言 / Language**: 简体中文 | [English](./README_EN.md) · [English Playbooks](./docs/en/00-CONSTITUTION_AND_ROUTING.md)
 
@@ -20,7 +20,7 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 1. 安全、隐私、数据完整性、可逆性与用户当前明确指令；
 2. 目标项目既有 `AGENTS.md`、`PROJECT_STATE.md`、`PROJECT_MEMORY.md` 与已接受 `ADR`；
 3. 本仓库核心手册：
-   - [00 · 宪法、路由与三宿主映射](./docs/00-CONSTITUTION_AND_ROUTING.md)
+   - [00 · 宪法、路由与五宿主映射](./docs/00-CONSTITUTION_AND_ROUTING.md)
    - [01 · 技术立项、三方案权衡与事前验尸](./docs/01-TECH_DECISION_AND_FRAMING.md)
    - [02 · 分级架构设计手册（Tier S / M / L）](./docs/02-ARCHITECTURE_PLAYBOOK.md)
    - [03 · 证伪式质量验证与原子发布铁律](./docs/03-QUALITY_AND_DELIVERY.md)
@@ -34,12 +34,12 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 - `L0`：普通问答，零治理打扰；
 - `L1`：单文件、低风险、可逆局部修改（输出一行路由后直接交付）；
 - `L2`：常规功能 / Bug 修复（读取目标项目 `PROJECT_STATE.md` / `PROJECT_MEMORY.md`）；
-- `L3`：跨模块、数据模型、外部写集成，或 `>1500` 行高耦合模块内的状态/核心逻辑改动（大文件内纯文案/样式/只读小修保持 `L1/L2`；`L3` 先跑 `ai-cto inspect` + 实现前独立子代理限 1 轮 P0 风险复审）；
+- `L3`：跨模块、数据模型、外部写集成，或 `>1500` 行高耦合模块内的状态/核心逻辑改动（大文件内纯文案/样式/只读小修保持 `L1/L2`；`L3` 先跑 `ai-cto inspect`，并执行 1 轮独立 P0 复审——未定 Schema/契约在动工前审方案，既定方案在代码写完后审「原始意图 + 已拍板取舍 + 真实 `git diff`」，按 `no-op / auto-fix / ask-user` 分流停靠）；
 - `L4`：新项目立项、存量项目接管、重大架构重构、共享生产基础设施变更（执行完整门禁与人工拍板）。
 
 ## 4. Deterministic Probe CLI (`bin/ai-cto.mjs`)
 
-零第三方依赖 Node.js 24 CLI，用客观扫描替代口头猜测：
+零第三方依赖 Node.js `>=22`（推荐 24+）CLI，用客观扫描替代口头猜测：
 
 - `node bin/ai-cto.mjs inspect <dir>`：只读体检（技术栈、巨石热点、密钥/SQL 泄露红线、治理文档新鲜度、建议 Tier）；
 - `node bin/ai-cto.mjs init <dir> --tier <S|M|L>`：非破坏性生成项目治理四件套与 `.gitignore` 凭据防护；
@@ -53,8 +53,8 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 - **证伪与硬读回**：新测试先在旧构建复现失败，发版后必须核对进程 PID、产物 MD5/哈希、健康端点与错误日志；
 - **记忆隐私边界**：密钥只存本地未入库的 `SECRETS.local.md` 或环境变量，禁止写入仓库、日志或对话；
 - **显式停止**：证据冲突、影响面未知、共享服务器磁盘余量 `<10%` 或超出当前授权时立即停止汇报。
-- **主动经验捕手与进化边界**：单项目 `PROJECT_STATE / MEMORY` 随开发自动同步；排掉反直觉真 Bug、线上故障或共性暗坑后（普通 CRUD 零打扰），AI 主动总结一行脱敏教训顺嘴询问是否收进全局 `knowledge_base/`（经人类确认才跨目录落盘，`<=20` 张优胜劣汰；核心安全宪法与路由总纲严禁 AI 自改）。
+- **主动经验捕手、人工校准与进化边界**：单项目 `PROJECT_STATE / MEMORY` 随开发自动同步（`AGENTS.md / CLAUDE.md` 优先浓缩删旧防膨胀）；排掉反直觉真 Bug、线上故障、共性暗坑或**人工审稿/验收抓出 AI 漏检项**后（普通 CRUD 零打扰），即时回填校准项目规则并主动总结一行脱敏教训顺嘴询问是否收进全局 `knowledge_base/`（经人类确认才跨目录落盘，`<=20` 张优胜劣汰；核心安全宪法与路由总纲严禁 AI 自改）。
 
 ## 6. Version Baseline
 
-当前版本：**`v3.4.0`**（新增 `PROJECT_STATE.md` 落后提交/文件漂移探针、独立复审子代理最小干净上下文包与只读诚实契约、`package.json` 单一真源版本自动对账；延续小白液态玻璃官方图标、OIDC 自动发布、Electron 8 跳边界探针与五宿主双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.5.0`**（升级 `L3` 风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码字符串匹配假测试铁律、日常靶向快测与发版全量回归两段式验证、面向不在场拍板人的清爽交付/PR 摘要与未测/特批诚实留痕、高频入口文档防肥胖守则与人工审稿漏检校准，并扩充至 11 张脱敏实战避坑卡；延续 `PROJECT_STATE.md` 漂移探针、单一真源版本对账、小白液态玻璃官方图标、OIDC 自动发布、Electron 8 跳边界探针与五宿主双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

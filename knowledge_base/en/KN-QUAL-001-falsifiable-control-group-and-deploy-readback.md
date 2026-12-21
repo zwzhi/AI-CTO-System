@@ -16,7 +16,7 @@
 ## 2. Deterministic Engineering Solution
 
 1. **Control-Group Falsification**: Run new assertions against the old build/code first and confirm **expected failure** before passing on the new build;
-2. **Final-Artifact Discipline**: After ANY source edit (including comments), rebuild and re-run full regression on final artifacts;
+2. **Two-Tier Final-Artifact Discipline**: Any source edit (including comments) invalidates prior evidence and requires a fresh rebuild—run **targeted verification on affected modules (+ `ai-cto gate --stage delivery`)** on routine commits/PRs, and **full repository regression** on final build artifacts before deploy/release;
 3. **4-Item Post-Deploy Readback**: Verify ① service `active` with **rotated new PID**; ② live artifact MD5/hash matches local build; ③ health & read-only routes pass (zero temp-session residue); ④ restart logs show zero new errors.
 
 ## 3. Verification Checklist

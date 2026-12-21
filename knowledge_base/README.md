@@ -19,6 +19,8 @@
 | `KN-DATA-001` | `DATA` | `VERIFIED` | 分页列表接口 / 实时 SSE 刷新前端 | [唯一键兜底分页与静默刷新](./KN-DATA-001-deterministic-pagination-and-silent-refresh.md) |
 | `KN-DATA-002` | `DATA` | `VERIFIED` | 无预发环境 / 迁移历史漂移的生产库 | [生产库 Schema 变更与事务回滚测试](./KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md) |
 | `KN-QUAL-001` | `QUAL` | `VERIFIED` | Bug 修复回归 / 构建发版上线 | [旧构建对照组复现与发版四项硬读回](./KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md) |
+| `KN-QUAL-002` | `QUAL` | `CANDIDATE` | Python 内存归档发版 / 静态页强缓存 | [内存归档发版 mtime=0 启发式强缓存与静态资源防呆](./KN-QUAL-002-tarball-mtime-and-heuristic-cache.md) |
 | `KN-SEC-001` | `SEC` | `VERIFIED` | 凭据管理 / 员工与业务数据排障 | [凭据零入库与日志 PII 最小化](./KN-SEC-001-zero-secret-and-pii-minimization.md) |
 | `KN-ENV-001` | `ENV` | `VERIFIED` | Windows 中文用户目录 / 双 Shell / Git 换行符 | [Windows 中文环境与双 Shell 兼容铁律](./KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md) |
 | `KN-AI-001` | `AI` | `VERIFIED` | AI 辅助决策边界 / >3000 行巨石模块修改 | [AI 建议权隔离与巨石模块改动守则](./KN-AI-001-advisory-ai-boundary-and-monolith-modification.md) |
+| `KN-AI-002` | `AI` | `CANDIDATE` | 推理大模型同步接口 / 多模态图片输入 | [推理大模型网关超时预算与多模态最小像素护栏](./KN-AI-002-reasoning-effort-and-multimodal-dimension-guardrails.md) |

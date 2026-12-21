@@ -1,8 +1,8 @@
 > **Language / 语言**: [简体中文](../GETTING_STARTED.md) | English
 
-# AI CTO System v3.3: Installation & Getting Started
+# AI CTO System: Installation & Getting Started
 
-This guide targets developers using **Antigravity (AGY)**, **Claude Code**, **Cursor**, **Codex App / CLI / IDE**, or **ZCode**. `v3.4.0` consists of a **Thin Gateway Skill + 5 CTO Playbooks + Zero-Dependency Architecture Probe CLI (`bin/ai-cto.mjs`, `--lang zh|en`)**, requiring no background daemon or third-party dependencies.
+This guide targets developers using **Antigravity (AGY)**, **Claude Code**, **Cursor**, **Codex App / CLI / IDE**, or **ZCode**. `v3.5.0` consists of a **Thin Gateway Skill + 5 CTO Playbooks + Zero-Dependency Architecture Probe CLI (`bin/ai-cto.mjs`, `--lang zh|en`)**, requiring no background daemon or third-party dependencies.
 
 ## 1. Requirements
 

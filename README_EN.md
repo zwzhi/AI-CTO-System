@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.4.0`).
+> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.5.0`).
 
 **Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
 
@@ -31,10 +31,10 @@ flowchart TD
     L34 --> C["4 Deterministic CLI Probes (bin/ai-cto.mjs): inspect / init / gate / distill"]
     L34 --> M["3-Layer Memory & Docs: Project 4-Kit + ADR / Knowledge Base / User Brain"]
 
-    P --> D["Governed Delivery: 1-Round P0 Review -> Control-Group Falsification -> Final-Artifact Test -> 4-Item Deploy Readback"]
+    P --> D["Governed Delivery: 1-Round Adversarial Review & 3-Way Triage -> Control-Group & Real-Path QA -> Two-Tier Artifact Checks -> Separated-Auth Release & 4-Item Readback"]
     C --> D
     M --> D
-    D --> K["Compounding Loop: Proactive Capture + distill -> knowledge_base"]
+    D --> K["Compounding Loop: Proactive Capture + distill -> knowledge_base Cross-Project Reuse"]
 ```
 
 ---
@@ -55,7 +55,7 @@ AI coding feels effortless for the first three days—and breaks down in week th
 ### 1. Implicit Intervention & `L0–L4` Velocity Guardrails (ABS Braking)
 See [Thin Gateway](./skills/ai-cto-system/SKILL.md) and [00 · Constitution & Routing](./docs/en/00-CONSTITUTION_AND_ROUTING.md):
 - **Auto-Intervention & Instant Opt-Out**: Automatically activates on framing, takeover, architecture, or release tasks; say `AI_CTO_MODE: OFF`, `普通模式处理`, `不要使用 AI CTO System`, or `本次禁用 AI CTO Skill` anytime to opt out (`AI_CTO_MODE: ON` re-enables).
-- **Route by Blast Radius, Not File Size Alone**: Copy, styling, and isolated read-only tweaks inside `>3,000`-line files stay on the `L1/L2` fast lane; **One-Pass Cap** limits `L3` subagent reviews to **1 round (P0 data/security/irreversible blockers only)**; verification decouples prototyping from release gates; local edit-test-fix loops run uninterrupted.
+- **Route by Blast Radius, Not File Size Alone**: Practical litmus test—*"Would you have asked a teammate to review this?"* Copy, styling, and isolated read-only tweaks inside `>3,000`-line files stay on the `L1/L2` fast lane; **One-Pass Cap** limits `L3` independent subagent review to **1 round** (pre-implementation for unapproved schema/contracts, or pre-delivery against explicit intent + real `git diff`, triaged into `no-op / auto-fix / ask-user`); verification decouples local targeted checks from pre-release full regression; local edit-test-fix loops run uninterrupted.
 
 ### 2. First-Principles Framing, Verified OSS Comparison & Pre-Mortem
 See [01 · Tech Decision Framing](./docs/en/01-TECH_DECISION_AND_FRAMING.md):
@@ -75,22 +75,22 @@ See [bin/ai-cto.mjs](./bin/ai-cto.mjs) and [ADR-0003](./docs/en/adr/ADR-0003-V3-
 |---|---|
 | `inspect <dir> [--json] [--top N]` | **1-Second Read-Only Audit**: Detects polyglot tech stacks, counts `prodSourceLines` to suggest `Tier S/M/L`, flags `>1500/3000`-line hotspots, catches Gitleaks-class API tokens (`sk-`/`ghp_`/`AKIA`), DB URI passwords, tracked `.env`/`.sql` backups (`[REDACTED]`), and checks governance freshness. |
 | `init <dir> --tier <S\|M\|L> [--lang zh\|en] [--dry-run]` | **Non-Destructive Scaffolding**: `Tier S` creates `AGENTS.md`; `Tier M/L` add `PROJECT_STATE.md`, `PROJECT_MEMORY.md`, and `docs/adr/`; appends `.env`, `.env.local`, `SECRETS.local.md` to `.gitignore`. Never overwrites existing files. |
-| `gate <dir> --stage <design\|delivery\|handoff>` | **Deterministic Gate (`0=PASS, 1=BLOCKED`)**: Blocks tracked secrets, merge conflict markers, `GATE_BLOCKER` tags, and missing or `>7d` stale handoff docs (`AGENTS.md` for `Tier S`, `PROJECT_STATE.md` for `Tier M/L`). |
+| `gate <dir> --stage <design\|delivery\|handoff>` | **Deterministic Gate (`0=PASS, 1=BLOCKED`)**: Blocks tracked secrets, merge conflict markers, `GATE_BLOCKER` tags, and missing, `>7d`, or `>=10`-commit stale handoff docs (`AGENTS.md` for `Tier S`, `PROJECT_STATE.md` for `Tier M/L`). |
 | `distill <dir> [--lang zh\|en] [--json]` | **Sanitized Lesson Extractor**: Extracts bulleted & numbered rules from project memory and scrubs IPs, URLs, emails, user paths, and credentials into candidate cards. |
 
 ### 5. 3-Layer Documentation & Anti-Amnesia Memory System
 - **Layer 1 · Single-Project Living Docs ([templates/en/](./templates/en/))**: `AGENTS.md` (3-min map & redlines), `PROJECT_STATE.md` (runtime baseline, `WONT_FIX_FOR_NOW` list, and top **Session Handoff Block**), `PROJECT_MEMORY.md` (append-only rules & postmortems), `docs/adr/`, and `.gitignore`d `SECRETS.local.md`.
-- **Layer 2 · Cross-Project Sanitized Knowledge Base ([knowledge_base/en/](./knowledge_base/en/README.md))**: 9 `VERIFIED` production cards covering shared-host isolation, irreversible IM cards, Electron renderer/Node boundary isolation, unique-key pagination, prod-only DB rollback tx tests, control-group falsification & 4-item deploy readback, zero-secret PII logs, Windows dual-shell compatibility, and advisory AI / monolith edits.
+- **Layer 2 · Cross-Project Sanitized Knowledge Base ([knowledge_base/en/](./knowledge_base/en/README.md))**: 11 sanitized production cards (`9 VERIFIED` + `2 CANDIDATE`: [KN-QUAL-002](./knowledge_base/en/KN-QUAL-002-tarball-mtime-and-heuristic-cache.md) & [KN-AI-002](./knowledge_base/en/KN-AI-002-reasoning-effort-and-multimodal-dimension-guardrails.md)) covering shared-host isolation, irreversible IM cards, Electron renderer/Node boundary isolation, unique-key pagination, prod-only DB rollback tx tests, control-group falsification & 4-item deploy readback, in-memory tarball `mtime=0` heuristic caching, zero-secret PII logs, Windows dual-shell compatibility, advisory AI / monolith edits, and reasoning-model proxy latency & multimodal pixel guardrails.
 - **Layer 3 · Personal Engineering Brain (`memory/user_brain/` & [evaluations/project_usage/](./evaluations/project_usage/README.md))**: 5 user-profile files kept private during plugin packaging. Includes **Proactive Lesson Capture** (on non-trivial bug/incident fixes, AI summarizes a 1-line sanitized lesson and asks to save) under the **4-Tier Self-Evolution Boundary** (`<=20` logical cards; frozen safety constitution).
 
 ### 6. Falsification QA & Atomic Rollback Deployment
 See [03 · Falsification QA & Release](./docs/en/03-QUALITY_AND_DELIVERY.md):
-- **4-Step Falsification**: Fail on old build first → Real DB `ROLLBACK` tx / Playwright browser flow → Rebuild & re-test final artifacts after any edit → `gate --stage delivery` + 3-part honest report.
+- **4-Step Falsification & Isolated Adversarial Review**: Fail on old build first → Real DB `ROLLBACK` tx / Playwright browser flows (no source-grep fake tests for runtime logic) → Two-tier artifact verification (targeted checks on local commits, full regression before release) → `ai-cto gate --stage delivery` + disposable `git worktree` isolation, intent + settled-decisions review packet, `no-op / auto-fix / ask-user` triage, and concise absent-reviewer summaries (honestly listing unverified checks & approved overrides).
 - **Separated Authorization & 4-Item Post-Deploy Readback**: Separate confirmation for `commit / push / deploy / restart / migration / prod writes`; `<10%` disk circuit breaker; atomic dir swap; mandatory post-deploy verification of **new PID, artifact hash, health endpoint, and zero new error logs**.
 
 ### 7. Legacy Onboarding, Anti-Entropy Refactoring & Zero-Bloat Cap
 See [04 · Onboarding & Ops](./docs/en/04-ONBOARDING_AND_OPS.md) and [AGENTS_EN.md](./AGENTS_EN.md):
-- 10-minute read-only takeover with dirty-site protection and 4-category fact grading; incident response order; `L4`-only First-Principles Anti-Entropy Refactoring SOP; and strict Pain-Triggered-Only repo freeze (`5` logical Playbooks, `4` CLI commands, `<=20` logical cards).
+- 10-minute read-only takeover with dirty-site protection, entry-doc anti-bloat discipline (`AGENTS.md` / `CLAUDE.md` prune-over-append), human-review miss calibration, `L4`-only First-Principles Anti-Entropy Refactoring SOP, and strict Pain-Triggered-Only repo freeze (`5` logical Playbooks, `4` CLI commands, `<=20` logical cards).
 
 ---
 
@@ -126,6 +126,6 @@ See [Getting Started (EN)](./docs/en/GETTING_STARTED.md) for full setup and chat
 
 ## Versioning & License
 
-- **Current Sealed Version**: **`v3.4.0`** (`PROJECT_STATE.md` Git commit/file drift probe + 10-commit handoff gate, minimal clean subagent review packet & isolation honesty contract, single-source `package.json` version parity guard, Liquid Glass brand icon, OIDC provenance publishing, 8-hop Electron boundary probe, and full 5-host `zh-CN` / `en` parity).
+- **Current Sealed Version**: **`v3.5.0`** (risk-placed 1-round adversarial review + `no-op / auto-fix / ask-user` triage, disposable `git worktree` isolation, intent + settled-decisions review packet, anti-source-grep fake test rule, two-tier targeted vs pre-release regression, absent-reviewer summaries with unverified/override honesty, entry-doc anti-bloat & human-review miss calibration, and 11 sanitized production pitfall cards; continuing `PROJECT_STATE.md` drift probes, single-source `package.json` version parity, Liquid Glass brand icon, OIDC provenance publishing, 8-hop Electron boundary probe, and full 5-host `zh-CN` / `en` parity).
 - **Historical Archive**: `v2.1.2` full legacy governance docs & mock runtime preserved permanently via Git tag `v2.1.2`.
 - **License**: [Apache License 2.0](./LICENSE).

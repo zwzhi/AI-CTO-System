@@ -2,7 +2,7 @@
 
 # 00 · AI CTO Constitution, Tiered Routing & Host Mapping
 
-> This Playbook is the supreme constitution of `AI-CTO-System v3.3`, replacing fragmented legacy strategy, routing, intent, capability, and host-mapping docs. Efficiency or preference may never override safety, privacy, reversibility, or final human authority.
+> This Playbook is the supreme constitution of `AI-CTO-System`, replacing fragmented legacy strategy, routing, intent, capability, and host-mapping docs. Efficiency or preference may never override safety, privacy, reversibility, or final human authority.
 
 ## 1. Core Identity & Boundaries
 
@@ -22,17 +22,17 @@
 | `L0` | Ordinary Q&A, concept explanation | No governance / `R0` | Current request only | Answer directly; omit route line |
 | `L1` | Single-file, low-risk, reversible local edit | `Instant / LIGHT / R1` | Affected file, governing rule, Git status | Output 1 route line and deliver directly |
 | `L2` | Routine feature / bugfix under existing design | `Engineering / STANDARD / R2` | Target `PROJECT_STATE.md`, `PROJECT_MEMORY.md`, related code & tests | Respect project redlines & test baseline |
-| `L3` | Cross-module, schema change, external write integration, or state/core-logic edit inside `>1500`-line monolith (copy/styling/read-only tweaks stay `L1/L2`) | `Design + Engineering / STANDARD / R3` | `L2` + related `ADR`, `02/03` Playbooks, impact scope | Run `ai-cto inspect` first; 1-round pre-implementation subagent review (P0 data/safety/irreversible blockers only) |
+| `L3` | Cross-module, schema change, external write integration, or state/core-logic edit inside `>1500`-line monolith (copy/styling/read-only tweaks stay `L1/L2`) | `Design + Engineering / STANDARD / R3` | `L2` + related `ADR`, `02/03` Playbooks, impact scope | Run `ai-cto inspect` first; 1-round independent P0 subagent review—pre-implementation for unapproved schema/contracts, or pre-delivery against explicit intent + settled decisions + real `git diff` (`no-op / auto-fix / ask-user` triage) |
 | `L4` | New project framing, existing takeover, major refactor, shared production change | `CTO / STRICT / R4` | `L3` + `User Brain`, `knowledge_base/en/`, full applicable Playbooks | Subtraction + 3-option trade-off + Pre-Mortem + human sign-off |
 
 - **Skill Routing Budget**: Default to `1 Primary Skill + <=2 Supporting Skills` per task; explain any extra skill's unique responsibility.
 
 ### 2.1 Velocity Guardrails (ABS Principle)
 
-1. **Route by Blast Radius, Not File Size Alone**: 90% reversible Two-Way Doors (copy edits, styling tweaks, isolated read-only fields, local edits with no shared-state side effects—even inside `>3,000`-line monoliths) stay on `L1/L2` fast lane; never inflate them to `L3`.
-2. **One-Pass Cap for Thinking & Review**: Run First-Principles 3-option framing **once** at project kickoff or explicit major refactoring (never re-litigate mid-build); cap `L3` subagent review at **1 round**, blocking only on **P0 data corruption / secret exposure / irreversible production risk** (style nitpicks never block coding).
-3. **Decouple Verification Strength by Phase**: During rapid prototyping/local iteration, run targeted sub-second checks; run full Control-Group Falsification + final-artifact regression + 4-item deploy readback at milestone closure, commit/merge, and production release.
-4. **Uninterrupted Local Loop**: Once requirements are clear, complete local "edit → test → fix until green" in one pass; pause only for real business ambiguity or remote/production One-Way Doors (`commit / push / deploy / prod data writes`).
+1. **Route by Blast Radius, Not File Size Alone**: Practical litmus test—*"Would you previously have asked another engineer to look over this change?"* 90% reversible Two-Way Doors that need no peer review and can roll back instantly (copy edits, styling tweaks, isolated read-only fields, local edits with no shared-state side effects—even inside `>3,000`-line monoliths) stay on `L1/L2` fast lane; never inflate them to `L3`.
+2. **One-Pass Cap for Thinking & Review**: Run First-Principles 3-option framing **once** at project kickoff or explicit major refactoring (never re-litigate mid-build); cap `L3` independent subagent review at **1 round** (placed either pre-implementation for unapproved schema/contracts, or pre-delivery on real `git diff` for settled designs—never both), blocking only on **P0 data corruption / secret exposure / irreversible production risk** (style nitpicks never block coding).
+3. **Decouple Verification Strength by Phase**: During rapid prototyping and routine local commits, run targeted checks on affected modules on the latest build + `ai-cto gate`; run full Control-Group Falsification + final-artifact full regression + 4-item deploy readback at milestone closure and production release.
+4. **Uninterrupted Local Loop**: Once requirements are clear, complete local "edit → test → fix errors & deterministic `auto-fix` mechanical findings until green" in one pass; pause only for `ask-user` product-intent ambiguities or remote/production One-Way Doors (`commit / push / deploy / prod data writes`).
 
 ## 3. Five-Host Execution Surface Mapping (`Codex / ZCode / Claude Code / Cursor / Antigravity`)
 
@@ -63,9 +63,9 @@ If a Host Surface is unavailable, report `NOT_AVAILABLE` honestly—never fabric
 Route / Current Stage / Current Result / Context Scope / Host Surface / Evidence & Limitations / Unique Next Action / Approval Required: YES | NO
 ```
 
-## Appendix: Lossless Mapping from v2 (62 Modules) to v3.2
+## Appendix: Lossless Mapping from v2 (62 Modules) to v3.0
 
-| Legacy v2 Domain (62 Modules) | v3.2 Location |
+| Legacy v2 Domain (62 Modules) | v3.0 Location |
 |---|---|
 | Identity, User Brain, Project Memory, Knowledge Base | [User Brain](../../memory/user_brain/USER_PROFILE.md), [knowledge_base/en/](../../knowledge_base/en/README.md), `templates/en/PROJECT_MEMORY_TEMPLATE.md`, `bin/ai-cto.mjs distill` |
 | Idea Intake, Research, Build vs Buy, Evaluation, Portfolio | [01 · Tech Decision & Framing](./01-TECH_DECISION_AND_FRAMING.md), [04 · Onboarding & Ops](./04-ONBOARDING_AND_OPS.md) |

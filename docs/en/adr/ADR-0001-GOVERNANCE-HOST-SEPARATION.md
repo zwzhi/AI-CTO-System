@@ -15,4 +15,4 @@ Earlier versions attempted to build a self-contained Workflow/Agent/Capability r
 
 ## Consequences
 - Eliminated over 12,000 lines of zero-call in-memory mock TypeScript and 74 redundant runtime design documents;
-- The same governance rules and CLI probe work seamlessly across all three host environments.
+- The same governance rules and CLI probe work seamlessly across all five host environments.

@@ -29,6 +29,7 @@ Run `init` (never overwrites existing files):
 node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs init <target-dir> --tier <S|M|L> --lang en
 ```
 Populate with user confirmation: `AGENTS.md`, `PROJECT_STATE.md` (with top **Session Handoff Block**; `Tier M/L`), `PROJECT_MEMORY.md` (`Tier M/L`), and local `.gitignore`d `SECRETS.local.md`.
+- **Entry-Doc Anti-Bloat Rule**: `AGENTS.md` / `CLAUDE.md` load into every session, so keep only high-frequency redlines and navigation pointers there (log daily domain decisions and postmortems in on-demand `PROJECT_MEMORY.md`); edit entry docs only when existing facts become inaccurate, preferring rewriting/pruning stale entries over unbounded appending.
 
 ## 2. Session Handoff & Production Incident Postmortem
 
@@ -37,7 +38,7 @@ Populate with user confirmation: `AGENTS.md`, `PROJECT_STATE.md` (with top **Ses
 
 ## 3. Cross-Project Lesson Extraction & Portfolio Governance
 
-- **Proactive Lesson Capture (Solving "Forgetting to Ask")**: Keep routine CRUD/copy work noise-free. Whenever resolving a multi-turn counter-intuitive root-cause bug, infra/3rd-party pitfall, production rollback, or user workflow correction, proactively summarize a 1-line sanitized lesson at the end of the delivery reply and ask: `💡 Cross-project lesson spotted: [1-line root cause & safeguard]. Save to global knowledge_base/? (Reply "save" to store, or ignore to skip)`.
+- **Proactive Lesson Capture & Human-Review Miss Calibration**: Keep routine CRUD/copy work noise-free. Whenever resolving a multi-turn counter-intuitive root-cause bug, infra/3rd-party pitfall, production rollback, user workflow correction, or **whenever human review/acceptance catches a real defect missed by AI self-review/gates**, immediately calibrate that rule back into project `PROJECT_MEMORY.md` (or concise `AGENTS.md` redlines if repo-wide), and proactively summarize a 1-line sanitized lesson at the end of the delivery reply asking: `💡 Cross-project lesson spotted: [1-line root cause & safeguard]. Save to global knowledge_base/? (Reply "save" to store, or ignore to skip)`—letting human reviewers step back to high-risk calls once calibrated.
 - **Batch Sanitized Extraction (`distill` Fallback)**: At milestones, postmortems, or periodic reviews, run `node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs distill <target-dir> --lang en` to extract sanitized draft rules, then promote approved cards into **both** [knowledge_base/](../../knowledge_base/README.md) (`zh-CN`) and [knowledge_base/en/](../../knowledge_base/en/README.md) (`en`) (`CANDIDATE` → `VERIFIED` after 2+ independent projects).
 - **4-Tier Self-Evolution Boundary**: ① Target-project `PROJECT_STATE / MEMORY` auto-updates in-workspace; ② Global `knowledge_base/` (`<=20` logical cards) and `User Brain` are proactively drafted by AI and written only on explicit human approval; ③ `bin/ai-cto.mjs` probe code changes only on real miss/false-positive cases with control-group falsification (capped at 4 subcommands); ④ Core safety redlines, separated authorization, and `AI_CTO_MODE: OFF` are frozen constitution—**strictly off-limits to AI self-modification**.
 - **Portfolio Priority Baselines**: Prioritize ① shared server/DB contention & disk `<10%` risks; ② live production blockers & expired credentials; ③ high-leverage shared base extraction.

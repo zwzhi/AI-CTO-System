@@ -254,7 +254,7 @@ try {
       name = 'ai-cto-system'
       displayName = 'AI CTO System'
       version = $pkgVersion
-      description = 'Governed AI CTO project-work entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
+      description = 'Principal Architect & Quality Gatekeeper entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
       logo = 'assets/logo.png'
       author = [ordered]@{
         name = 'AI CTO System'
@@ -262,7 +262,7 @@ try {
       repository = 'https://github.com/zwzhi/AI-CTO-System'
       suggestedPrompts = @(
         '我想做一个新项目，请先按 AI CTO System 做 Idea 分析，不要直接编码。',
-        '请接管当前项目，先完成 Onboarding 扫描、文档恢复和健康评估，不修改代码。',
+        '请接管当前项目，先运行只读体检并补齐治理四件套，不要修改业务代码。',
         '继续当前项目，读取 PROJECT_STATE.md 与 PROJECT_MEMORY.md 并推进下一个已授权任务。'
       )
     }

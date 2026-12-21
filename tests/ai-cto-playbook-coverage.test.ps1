@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param()
 
 Set-StrictMode -Version Latest
@@ -33,9 +33,11 @@ $requiredFiles = @(
   'knowledge_base\KN-DATA-001-deterministic-pagination-and-silent-refresh.md',
   'knowledge_base\KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md',
   'knowledge_base\KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md',
+  'knowledge_base\KN-QUAL-002-tarball-mtime-and-heuristic-cache.md',
   'knowledge_base\KN-SEC-001-zero-secret-and-pii-minimization.md',
   'knowledge_base\KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md',
   'knowledge_base\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md',
+  'knowledge_base\KN-AI-002-reasoning-effort-and-multimodal-dimension-guardrails.md',
   'README_EN.md',
   'AGENTS_EN.md',
   'docs\en\00-CONSTITUTION_AND_ROUTING.md',
@@ -59,13 +61,15 @@ $requiredFiles = @(
   'knowledge_base\en\KN-DATA-001-deterministic-pagination-and-silent-refresh.md',
   'knowledge_base\en\KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md',
   'knowledge_base\en\KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md',
+  'knowledge_base\en\KN-QUAL-002-tarball-mtime-and-heuristic-cache.md',
   'knowledge_base\en\KN-SEC-001-zero-secret-and-pii-minimization.md',
   'knowledge_base\en\KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md',
-  'knowledge_base\en\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md'
+  'knowledge_base\en\KN-AI-001-advisory-ai-boundary-and-monolith-modification.md',
+  'knowledge_base\en\KN-AI-002-reasoning-effort-and-multimodal-dimension-guardrails.md'
 )
 
 foreach ($rel in $requiredFiles) {
-  Assert-True (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf) "Missing required v3.2 file: $rel"
+  Assert-True (Test-Path -LiteralPath (Join-Path $root $rel) -PathType Leaf) "Missing required file: $rel"
 }
 
 $parityPairs = @(
@@ -82,13 +86,39 @@ foreach ($pair in $parityPairs) {
 }
 
 $initText = Get-Content -LiteralPath (Join-Path $root 'lib\init.mjs') -Raw -Encoding UTF8
-foreach ($tpl in @('AGENTS_TEMPLATE.md','PROJECT_STATE_TEMPLATE.md','PROJECT_MEMORY_TEMPLATE.md')) {
-  $enTplPath = Join-Path $root ("templates\en\$tpl")
-  $enTplText = Get-Content -LiteralPath $enTplPath -Raw -Encoding UTF8
-  $placeholders = [regex]::Matches($enTplText, '\{\{([A-Z0-9_]+)\}\}') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
-  foreach ($ph in $placeholders) {
-    Assert-True ($initText -match "\b$ph\s*:") "English template $tpl uses unmapped placeholder: $ph"
+foreach ($tplDir in @('templates', 'templates\en')) {
+  foreach ($tpl in @('AGENTS_TEMPLATE.md','PROJECT_STATE_TEMPLATE.md','PROJECT_MEMORY_TEMPLATE.md')) {
+    $tplPath = Join-Path $root ("$tplDir\$tpl")
+    $tplText = Get-Content -LiteralPath $tplPath -Raw -Encoding UTF8
+    $placeholders = [regex]::Matches($tplText, '\{\{([A-Z0-9_]+)\}\}') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
+    foreach ($ph in $placeholders) {
+      Assert-True ($initText -match "\b$ph\s*:") "Template $tplDir\$tpl uses unmapped placeholder: $ph"
+    }
   }
+}
+
+$knCards = @(Get-ChildItem -LiteralPath (Join-Path $root 'knowledge_base') -Filter 'KN-*.md' -File | Sort-Object Name)
+Assert-True ($knCards.Count -le 20) "Knowledge base exceeds 20 logical-card cap: $($knCards.Count)"
+$kbZhReadme = Get-Content -LiteralPath (Join-Path $root 'knowledge_base\README.md') -Raw -Encoding UTF8
+$kbEnReadme = Get-Content -LiteralPath (Join-Path $root 'knowledge_base\en\README.md') -Raw -Encoding UTF8
+foreach ($card in $knCards) {
+  $zhCardText = Get-Content -LiteralPath $card.FullName -Raw -Encoding UTF8
+  $enCardPath = Join-Path $root ("knowledge_base\en\$($card.Name)")
+  Assert-True (Test-Path -LiteralPath $enCardPath -PathType Leaf) "Missing English mirror for card: $($card.Name)"
+  $enCardText = Get-Content -LiteralPath $enCardPath -Raw -Encoding UTF8
+  $zhStatusMatch = [regex]::Match($zhCardText, '\*\*状态[：:]\*\*\s*`(CANDIDATE|VERIFIED)`')
+  $enStatusMatch = [regex]::Match($enCardText, '\*\*Status:\*\*\s*`(CANDIDATE|VERIFIED)`')
+  Assert-True ($zhStatusMatch.Success -and $enStatusMatch.Success) "Card $($card.Name) missing valid CANDIDATE/VERIFIED status."
+  $zhStatus = $zhStatusMatch.Groups[1].Value
+  $enStatus = $enStatusMatch.Groups[1].Value
+  Assert-True ($zhStatus -eq $enStatus) "Card status mismatch between zh ($zhStatus) and en ($enStatus) for $($card.Name)."
+  Assert-True ($kbZhReadme -match ("`$([regex]::Escape($card.Name))") -or $kbZhReadme.Contains($card.Name)) "Card $($card.Name) missing from knowledge_base/README.md"
+  Assert-True ($kbEnReadme.Contains($card.Name)) "Card $($card.Name) missing from knowledge_base/en/README.md"
+  $cardIdMatch = [regex]::Match($card.Name, '^(KN-[A-Z]+-\d+)')
+  Assert-True ($cardIdMatch.Success) "Unexpected card filename: $($card.Name)"
+  $cardId = $cardIdMatch.Groups[1].Value
+  Assert-True ($kbZhReadme -match "\| ``$cardId`` \|[^|]+\| ``$zhStatus`` \|") "knowledge_base/README.md status mismatch for $cardId (expected $zhStatus)"
+  Assert-True ($kbEnReadme -match "\| ``$cardId`` \|[^|]+\| ``$enStatus`` \|") "knowledge_base/en/README.md status mismatch for $cardId (expected $enStatus)"
 }
 
 $brainFiles = @(Get-ChildItem -LiteralPath (Join-Path $root 'memory\user_brain') -Filter '*.md' -File)
@@ -103,33 +133,65 @@ $forbiddenMarkers = @(
   ('wuxistar' + '.com'),
   ('101.' + '35.'),
   ('D:' + [char]92 + 'AI Project'),
-  ('C:' + [char]92 + 'Users' + [char]92)
+  ('D:' + [char]47 + 'AI Project'),
+  ('C:' + [char]92 + 'Users' + [char]92),
+  ('C:' + [char]47 + 'Users' + [char]47)
 )
 
-$mdFiles = @(Get-ChildItem -LiteralPath $root -Recurse -Filter '*.md' -File | Where-Object {
-  $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\\.worktrees\\'
+$scanFiles = @(Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {
+  $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\\.worktrees\\' -and $_.FullName -notmatch '\\\.ai-cto\\' -and $_.Extension -in @('.md', '.json', '.yaml', '.yml')
 })
 
 $linkRegex = [regex]'\[[^\]]+\]\(([^)#\s]+)(?:#[^)]*)?\)'
-foreach ($md in $mdFiles) {
-  $content = Get-Content -LiteralPath $md.FullName -Raw -Encoding UTF8
+foreach ($sf in $scanFiles) {
+  $content = Get-Content -LiteralPath $sf.FullName -Raw -Encoding UTF8
   foreach ($marker in $forbiddenMarkers) {
-    Assert-True (-not $content.Contains($marker)) "Forbidden private/local marker ($marker) found in $($md.FullName)"
+    Assert-True (-not $content.Contains($marker)) "Forbidden private/local marker ($marker) found in $($sf.FullName)"
   }
-  foreach ($m in $linkRegex.Matches($content)) {
-    $target = $m.Groups[1].Value
-    if ($target -match '^(https?|mailto|customization):') { continue }
-    $resolved = [System.IO.Path]::GetFullPath((Join-Path $md.DirectoryName $target))
-    Assert-True (Test-Path -LiteralPath $resolved) "Broken relative link '$target' in $($md.FullName)"
+  if ($sf.Extension -eq '.md') {
+    foreach ($m in $linkRegex.Matches($content)) {
+      $target = $m.Groups[1].Value
+      if ($target -match '^(https?|mailto|customization):') { continue }
+      $resolved = [System.IO.Path]::GetFullPath((Join-Path $sf.DirectoryName $target))
+      Assert-True (Test-Path -LiteralPath $resolved) "Broken relative link '$target' in $($sf.FullName)"
+    }
   }
 }
 
 $pkgVersion = ((Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -Encoding UTF8) | ConvertFrom-Json).version
 $codexManifest = (Get-Content -LiteralPath (Join-Path $root '.codex-plugin\plugin.json') -Raw -Encoding UTF8) | ConvertFrom-Json
 Assert-True ($codexManifest.version -eq $pkgVersion) "Codex plugin manifest version ($($codexManifest.version)) must match package.json ($pkgVersion)."
+Assert-True ($codexManifest.interface.longDescription.Contains("$($knCards.Count) production pitfall cards")) "Codex plugin longDescription must mention '$($knCards.Count) production pitfall cards'."
+
 foreach ($verDoc in @('README.md', 'README_EN.md', 'SKILL.md', 'docs\GETTING_STARTED.md', 'docs\en\GETTING_STARTED.md')) {
   $verText = Get-Content -LiteralPath (Join-Path $root $verDoc) -Raw -Encoding UTF8
   Assert-True ($verText.Contains("v$pkgVersion")) "Version drift: $verDoc must reference v$pkgVersion (matching package.json)."
+  $v3Matches = [regex]::Matches($verText, '\bv3\.\d+\.\d+\b') | ForEach-Object { $_.Value } | Select-Object -Unique
+  foreach ($vm in $v3Matches) {
+    Assert-True ($vm -eq "v$pkgVersion") "Stale semver '$vm' found in $verDoc (expected only v$pkgVersion)."
+  }
+}
+$versionlessHeaderSpecs = @(
+  @{ Path = 'AGENTS.md'; Lines = 6 },
+  @{ Path = 'AGENTS_EN.md'; Lines = 6 },
+  @{ Path = 'SKILL.md'; Lines = 6 },
+  @{ Path = 'skills\ai-cto-system\SKILL.md'; Lines = 10 },
+  @{ Path = 'docs\00-CONSTITUTION_AND_ROUTING.md'; Lines = 10 },
+  @{ Path = 'docs\01-TECH_DECISION_AND_FRAMING.md'; Lines = 10 },
+  @{ Path = 'docs\02-ARCHITECTURE_PLAYBOOK.md'; Lines = 10 },
+  @{ Path = 'docs\03-QUALITY_AND_DELIVERY.md'; Lines = 10 },
+  @{ Path = 'docs\04-ONBOARDING_AND_OPS.md'; Lines = 10 },
+  @{ Path = 'docs\en\00-CONSTITUTION_AND_ROUTING.md'; Lines = 10 },
+  @{ Path = 'docs\en\01-TECH_DECISION_AND_FRAMING.md'; Lines = 10 },
+  @{ Path = 'docs\en\02-ARCHITECTURE_PLAYBOOK.md'; Lines = 10 },
+  @{ Path = 'docs\en\03-QUALITY_AND_DELIVERY.md'; Lines = 10 },
+  @{ Path = 'docs\en\04-ONBOARDING_AND_OPS.md'; Lines = 10 },
+  @{ Path = 'docs\GETTING_STARTED.md'; Lines = 3 },
+  @{ Path = 'docs\en\GETTING_STARTED.md'; Lines = 3 }
+)
+foreach ($spec in $versionlessHeaderSpecs) {
+  $headText = ((Get-Content -LiteralPath (Join-Path $root $spec.Path) -Encoding UTF8 | Select-Object -First $spec.Lines) -join "`n")
+  Assert-True ($headText -notmatch '\bv3\.\d+\b') "Hardcoded minor version found in top $($spec.Lines) lines of $($spec.Path)"
 }
 
-Write-Output 'PASS: v3.0 playbooks, templates, user_brain, knowledge cards, and links are valid.'
+Write-Output "PASS: v$pkgVersion playbooks, templates, user_brain, $($knCards.Count) knowledge cards, version headers, and links are valid."

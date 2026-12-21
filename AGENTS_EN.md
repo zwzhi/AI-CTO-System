@@ -1,6 +1,6 @@
 > **Language / 语言**: [简体中文](./AGENTS.md) | English
 
-# AGENTS.md — AI-CTO-System v3.3 Maintenance & Seal Rules
+# AGENTS.md — AI-CTO-System Maintenance & Seal Rules
 
 This file governs maintenance and evolution of the `AI-CTO-System` repository itself:
 
@@ -14,5 +14,5 @@ This file governs maintenance and evolution of the `AI-CTO-System` repository it
 ## Anti-Useless-Self-Evolution Circuit Breakers (Seal Discipline)
 
 1. **Pain-Triggered Only**: Never initiate periodic refactoring or "polish for polish's sake" on this repo detached from real business projects; patches are allowed only when a real business project hits a concrete failure or gap not caught by current Playbooks or probes. Without a real business pain point, keep the core frozen.
-2. **Zero-Bloat Cap**: Core Playbooks are permanently capped at **5 logical Playbooks** (`docs/00`–`docs/04`; `docs/en/`, `templates/en/`, `knowledge_base/en/` are 1:1 localization mirrors), CLI subcommands are permanently capped at **4** (`inspect / init / gate / distill`), no extra subcommands or custom state files may be added, and `knowledge_base/` is capped at `<= 20` logical cards (must be validated across 2+ real projects; merge/replace older cards when adding new ones).
+2. **Zero-Bloat Cap**: Core Playbooks are permanently capped at **5 logical Playbooks** (`docs/00`–`docs/04`; `docs/en/`, `templates/en/`, `knowledge_base/en/` are 1:1 localization mirrors), CLI subcommands are permanently capped at **4** (`inspect / init / gate / distill`), no extra subcommands or custom state files may be added, and `knowledge_base/` is capped at `<= 20` logical cards (merge/replace older cards when adding new ones; human-approved sanitized pitfalls may enter as `CANDIDATE` and require validation across 2+ real projects to become `VERIFIED` default guardrails).
 3. **10:1 Field Ratio**: Maintenance frequency on `AI-CTO-System` must stay far below the task frequency of the business projects it serves; never spin in circles optimizing the governance system itself.
