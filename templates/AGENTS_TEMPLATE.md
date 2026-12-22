@@ -2,9 +2,11 @@
 
 > 接手后先通读本文件，再按文档地图阅读关键事实，最后执行「首次只读巡检」。本文件每次会话全量加载，仅保留高频红线与导航指针（日常踩坑流水一律记入 `PROJECT_MEMORY.md`）；修订时优先浓缩删旧，严禁无限追加。
 
-## 1. 三分钟了解项目
+## 1. 三分钟了解项目与北极星罗盘
 
-- **是什么**：{{ONE_LINE_PURPOSE}}
+- **核心北极星（只打穿哪一件事）**：{{ONE_LINE_PURPOSE}}
+- **长期抗拒的歪路（Persistent Non-Goals）**：{{PERSISTENT_NON_GOALS}}
+- **两难取舍优先级（Trade-off Priority）**：{{TRADEOFF_PRIORITY}}
 - **规模档位**：`Tier {{TIER}}`（`S` / `M` / `L`）
 - **运行环境与拓扑**：{{ENVIRONMENTS_AND_TOPOLOGY}}
 - **技术栈**：{{TECH_STACK}}
@@ -29,7 +31,7 @@
 
 ## 4. 标准改动与发布流程
 
-1. 明确需求与 Non-Goals（拿不准先复述确认）；
+1. 对齐项目北极星罗盘，明确本次需求与 Non-Goals（撞上长期抗拒歪路的过度设计当场裁剪，拿不准先复述确认）；
 2. 局部修改与最新构建上的关联模块靶向自测（+ `ai-cto gate --stage delivery`）；
 3. 正式发版前构建最终产物并运行完整回归：`{{TEST_COMMAND}}`；
 4. 原子发布并完成四项硬读回（新进程 PID、产物哈希、健康端点、零新增错误日志）：`{{DEPLOY_COMMAND}}`。

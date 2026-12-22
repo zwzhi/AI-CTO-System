@@ -33,8 +33,8 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 
 - `L0`：普通问答，零治理打扰；
 - `L1`：单文件、低风险、可逆局部修改（输出一行路由后直接交付）；
-- `L2`：常规功能 / Bug 修复（读取目标项目 `PROJECT_STATE.md` / `PROJECT_MEMORY.md`）；
-- `L3`：跨模块、数据模型、外部写集成，或 `>1500` 行高耦合模块内的状态/核心逻辑改动（大文件内纯文案/样式/只读小修保持 `L1/L2`；`L3` 先跑 `ai-cto inspect`，并执行 1 轮独立 P0 复审——未定 Schema/契约在动工前审方案，既定方案在代码写完后审「原始意图 + 已拍板取舍 + 真实 `git diff`」，按 `no-op / auto-fix / ask-user` 分流停靠）；
+- `L2`：常规功能 / Bug 修复（读取目标项目 `AGENTS.md` 置顶 3 行北极星罗盘、`PROJECT_STATE.md` / `PROJECT_MEMORY.md` 对星防跑偏）；
+- `L3`：跨模块、数据模型、外部写集成，或 `>1500` 行高耦合模块内的状态/核心逻辑改动（大文件内纯文案/样式/只读小修保持 `L1/L2`；`L3` 先跑 `ai-cto inspect`，并执行 1 轮独立 P0 复审——未定 Schema/契约在动工前审方案，既定方案在代码写完后审「原始意图 + 已拍板取舍 + `AGENTS.md` 北极星罗盘 + 真实 `git diff`」，按 `no-op / auto-fix / ask-user` 分流停靠）；
 - `L4`：新项目立项、存量项目接管、重大架构重构、共享生产基础设施变更（执行完整门禁与人工拍板）。
 
 ## 4. Deterministic Probe CLI (`bin/ai-cto.mjs`)
@@ -57,4 +57,4 @@ AI CTO 是治理与诊断平面；宿主 Agent（Antigravity / Claude Code / Cur
 
 ## 6. Version Baseline
 
-当前版本：**`v3.5.0`**（升级 `L3` 风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码字符串匹配假测试铁律、日常靶向快测与发版全量回归两段式验证、面向不在场拍板人的清爽交付/PR 摘要与未测/特批诚实留痕、高频入口文档防肥胖守则与人工审稿漏检校准，并扩充至 11 张脱敏实战避坑卡；延续 `PROJECT_STATE.md` 漂移探针、单一真源版本对账、小白液态玻璃官方图标、OIDC 自动发布、Electron 8 跳边界探针与五宿主双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。
+当前版本：**`v3.5.1`**（在目标项目 `AGENTS.md` 顶部嵌入零膨胀 **3 行北极星罗盘**——核心北极星 / 长期抗拒歪路 / 两难取舍优先级，串通「立项接管定星 → 日常编码分叉对星 → 独立复审验星」防弯路闭环，不新增独立 `VISION.md` 文件；延续风险落点式 1 轮独立对抗复审与 `no-op / auto-fix / ask-user` 三级分流、临时 `git worktree` 隔离、反源码匹配假测试铁律、两段式产物验证、不在场拍板单、入口防肥胖与人工审稿漏检校准、11 张脱敏实战避坑卡、`PROJECT_STATE.md` 漂移探针、OIDC 自动发布、Electron 8 跳边界探针与五宿主全双语镜像）。`v2.1.2` 全量历史治理文档与 Mock Runtime 原型已通过 Git Tag `v2.1.2` 永久保留。

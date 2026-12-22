@@ -96,6 +96,12 @@ foreach ($tplDir in @('templates', 'templates\en')) {
     }
   }
 }
+foreach ($agentsTpl in @('templates\AGENTS_TEMPLATE.md', 'templates\en\AGENTS_TEMPLATE.md')) {
+  $agentsTplText = Get-Content -LiteralPath (Join-Path $root $agentsTpl) -Raw -Encoding UTF8
+  foreach ($nsPh in @('{{ONE_LINE_PURPOSE}}', '{{PERSISTENT_NON_GOALS}}', '{{TRADEOFF_PRIORITY}}')) {
+    Assert-True ($agentsTplText.Contains($nsPh)) "North Star placeholder $nsPh missing from $agentsTpl"
+  }
+}
 
 $knCards = @(Get-ChildItem -LiteralPath (Join-Path $root 'knowledge_base') -Filter 'KN-*.md' -File | Sort-Object Name)
 Assert-True ($knCards.Count -le 20) "Knowledge base exceeds 20 logical-card cap: $($knCards.Count)"

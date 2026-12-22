@@ -28,7 +28,7 @@ Run `init` (never overwrites existing files):
 ```bash
 node <AI_CTO_SYSTEM_ROOT>/bin/ai-cto.mjs init <target-dir> --tier <S|M|L> --lang en
 ```
-Populate with user confirmation: `AGENTS.md`, `PROJECT_STATE.md` (with top **Session Handoff Block**; `Tier M/L`), `PROJECT_MEMORY.md` (`Tier M/L`), and local `.gitignore`d `SECRETS.local.md`.
+Populate with user confirmation: `AGENTS.md` (with the top **3-line North Star Compass**—Core North Star, Persistent Non-Goals, and Trade-off Priority—so every new session loads directional alignment automatically without adding a separate `VISION.md` file), `PROJECT_STATE.md` (with top **Session Handoff Block**; `Tier M/L`), `PROJECT_MEMORY.md` (`Tier M/L`), and local `.gitignore`d `SECRETS.local.md`.
 - **Entry-Doc Anti-Bloat Rule**: `AGENTS.md` / `CLAUDE.md` load into every session, so keep only high-frequency redlines and navigation pointers there (log daily domain decisions and postmortems in on-demand `PROJECT_MEMORY.md`); edit entry docs only when existing facts become inaccurate, preferring rewriting/pruning stale entries over unbounded appending.
 
 ## 2. Session Handoff & Production Incident Postmortem

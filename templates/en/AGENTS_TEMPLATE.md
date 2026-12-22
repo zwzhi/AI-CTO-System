@@ -2,9 +2,11 @@
 
 > Read this file first upon taking over, follow the documentation map for key facts, and run the Initial Read-Only Inspection before making any edits. This file loads into every session—keep only high-frequency redlines and navigation pointers here (log daily lessons in `PROJECT_MEMORY.md`), and prefer condensing/pruning stale lines over unbounded appending.
 
-## 1. 3-Minute Project Overview
+## 1. 3-Minute Project Overview & North Star Compass
 
-- **What it is**: {{ONE_LINE_PURPOSE}}
+- **Core North Star (Sole Core Value)**: {{ONE_LINE_PURPOSE}}
+- **Persistent Non-Goals (Directions to Resist)**: {{PERSISTENT_NON_GOALS}}
+- **Trade-off Priority (Tie-Breaker Order)**: {{TRADEOFF_PRIORITY}}
 - **Scale Tier**: `Tier {{TIER}}` (`S` / `M` / `L`)
 - **Environments & Topology**: {{ENVIRONMENTS_AND_TOPOLOGY}}
 - **Tech Stack**: {{TECH_STACK}}
@@ -29,7 +31,7 @@
 
 ## 4. Standard Change & Release Workflow
 
-1. Clarify requirements and `Non-Goals` (confirm ambiguities before coding);
+1. Align with the North Star Compass and clarify task requirements & `Non-Goals` (prune over-engineering that hits Persistent Non-Goals upfront; confirm ambiguities before coding);
 2. Implement targeted changes and run affected-module checks on the latest build (+ `ai-cto gate --stage delivery`);
 3. Before production release, build final artifacts and run the full regression suite: `{{TEST_COMMAND}}`;
 4. Perform atomic deployment and 4-item post-deploy readback (new PID, artifact hash, health endpoint, zero new error logs): `{{DEPLOY_COMMAND}}`.

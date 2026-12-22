@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.5.0`）。
+> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、北极星防跑偏、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.5.1`）。
 >
 > *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI (`--lang zh|en`).*
 
@@ -81,7 +81,7 @@ flowchart TD
 
 详见 [01 · 技术立项、三方案权衡与事前验尸](./docs/01-TECH_DECISION_AND_FRAMING.md)：
 
-1. **真实痛点回溯与 `Non-Goals`**：拆穿“伪需求”，第一版显式砍掉不做的范围，并检索同工作区已有资产。
+1. **真实痛点回溯、长期边界与北极星定星**：拆穿“伪需求”，区分首版 `Non-Goals` 与**长期抗拒歪路（Persistent Non-Goals）**及**两难取舍优先级**，立项拍板后直接将 **3 行北极星罗盘** 写入项目 `AGENTS.md` 顶部，并检索同工作区已有资产。
 2. **第一性原理减法三刀（`Eliminate → Merge → Replace`）**：写代码前先过漏斗——哪些流程/页面可以直接**取消**？哪些状态能**合并**复用现有底座？哪些能用现成多维表格、开源组件或几十行脚本**替代**？
 3. **强制三方案权衡矩阵**：严禁只给自研方案，必须并列对比 **方案 A（10x 极简破局解）/ 方案 B（实证成熟开源解——强制先执行真实联网或生态检索并具名评估）/ 方案 C（最小可控自研）**，写出不选某方案的代价与最小验证实验，**严禁虚构预测百分比数据**。
 4. **单向门 vs 双向门分级 + 事前验尸（Pre-Mortem）**：数据库核心 Schema、鉴权体系、共享服务器选址与不可撤回通知等单向门决策强制签发 [ADR](./templates/ADR_TEMPLATE.md) 并等待人工拍板；上线前强制推演 3 个月后最可能的 **Top 3 死因** 并前置焊死防线。
@@ -139,7 +139,7 @@ flowchart TD
 把旧版没人愿意填的 14 份重型公文模板，浓缩为真正每天能随代码同步运转的三层记录体系：
 
 #### 第一层：单项目活档案（放在目标业务仓库内，[模板目录](./templates/)）
-- **[AGENTS.md 模板](./templates/AGENTS_TEMPLATE.md)**：3 分钟了解项目、文档地图、不可协商红线、共享服务器禁区、标准测试与发版命令。
+- **[AGENTS.md 模板](./templates/AGENTS_TEMPLATE.md)**：置顶 **3 行北极星罗盘**（核心北极星 / 长期抗拒歪路 / 两难取舍优先级，不另造独立 `VISION.md` 即可让 AI 每次新会话首轮自动对星防跑偏），辅以 3 分钟项目速览、文档地图、不可协商红线、共享服务器禁区与标准测试发版命令。
 - **[PROJECT_STATE.md 模板](./templates/PROJECT_STATE_TEMPLATE.md)**：当前稳定版本与健康基线、待拍板与已定案暂缓项（`WONT_FIX_FOR_NOW` 避免反复唠叨）、风险登记表，以及**置顶「会话交接块」**（每次会话结束或跨工具切换前覆写“上一动作 / 验证数字 / 未验证限制 / 唯一下一步”，配合 `gate --stage handoff` 物理防止交接断层）。
 - **[PROJECT_MEMORY.md 模板](./templates/PROJECT_MEMORY_TEMPLATE.md)**：只追加、不覆盖的现行业务口径总表、架构定案与事故复盘流水（严禁写入密钥或大段 diff）。
 - **[ADR 模板](./templates/ADR_TEMPLATE.md)**：重大单向门决策的背景、选择理由与退出代价记录。
@@ -270,6 +270,6 @@ node bin/ai-cto.mjs distill /path/to/project --lang zh
 
 ## 版本演进与许可证
 
-- **当前版本**：**`v3.5.0`**（升级 `L3` 风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码字符串匹配假测试铁律、日常靶向快测与发版全量回归两段式验证、不在场拍板人交付/PR 摘要与未测/特批诚实留痕、高频入口文档防肥胖守则与人工审稿漏检校准，并扩充至 11 张脱敏实战避坑卡；延续 `PROJECT_STATE.md` 漂移探针、单一真源版本对账、小白液态玻璃图标、OIDC 免密钥发布、Electron 8 跳边界探针与五宿主全双语对齐）。
+- **当前版本**：**`v3.5.1`**（在 `AGENTS.md` 顶部嵌入零膨胀 **3 行北极星罗盘**——核心北极星 / 长期抗拒歪路 / 两难取舍优先级，贯通「立项接管定星 → 编码分叉对星 → 独立复审验星」防弯路闭环；延续风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码匹配假测试铁律、两段式最终产物验证、不在场拍板单、入口防肥胖与人工审稿校准、11 张脱敏实战避坑卡、`PROJECT_STATE.md` 漂移探针、OIDC 免密钥发布、Electron 8 跳边界探针与五宿主全双语对齐）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。

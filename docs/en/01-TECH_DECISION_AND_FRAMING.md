@@ -9,7 +9,7 @@
 When receiving a new project or major feature idea, explicitly answer:
 
 1. **Real Business Bottleneck**: Users often propose a "solution" (e.g., "build a multi-agent orchestration platform"); trace back to the real bottleneck (e.g., "manual weekly aggregation takes 2 hours and misses items").
-2. **Explicit Non-Goals**: What is intentionally excluded from v1 (e.g., no multi-tenancy, no complex admin UI, no automated production DB writes).
+2. **Explicit Non-Goals & Long-Term North Star Boundaries**: Distinguish **v1 Non-Goals** (e.g., no multi-tenancy, no complex admin UI, no automated production DB writes) from **Persistent Non-Goals** (over-engineering directions the project must permanently resist), and define the project's **Trade-off Priority (Tie-Breaker Order)** to form its 3-line North Star Compass.
 3. **Workspace Reuse Check**: Inspect existing scripts, foundations, or pitfalls in the workspace (see [knowledge_base/en/README.md](../../knowledge_base/en/README.md)).
 4. **First-Principles Subtraction (`Eliminate → Merge → Replace`)**:
    - **Eliminate**: Which steps, tables, or UI pages can be dropped altogether?
@@ -48,4 +48,4 @@ Assume the system **suffered a severe production incident or was abandoned 3 mon
 
 ### Ready-for-Architecture Criteria
 
-- Problem & `Non-Goals` are clear; 3 options compared with a chosen primary path; all One-Way Doors identified; Top 3 Pre-Mortem risks have concrete safeguards; user explicitly confirms kickoff.
+- Problem & `Non-Goals` are clear; 3 options compared with a chosen primary path; all One-Way Doors identified; Top 3 Pre-Mortem risks have concrete safeguards; user explicitly confirms kickoff, locking the **3-line North Star Compass (Core North Star / Persistent Non-Goals / Trade-off Priority)** into the top of the project's `AGENTS.md`.

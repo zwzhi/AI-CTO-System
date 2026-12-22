@@ -12,7 +12,7 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.5.0`).
+> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, North Star anti-drift alignment, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.5.1`).
 
 **Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
 
@@ -59,7 +59,7 @@ See [Thin Gateway](./skills/ai-cto-system/SKILL.md) and [00 · Constitution & Ro
 
 ### 2. First-Principles Framing, Verified OSS Comparison & Pre-Mortem
 See [01 · Tech Decision Framing](./docs/en/01-TECH_DECISION_AND_FRAMING.md):
-- **Subtraction Funnel (`Eliminate → Merge → Replace`)**: Cut unnecessary flows/pages, merge into existing workspace foundations, or replace custom code with off-the-shelf/OSS tools before coding.
+- **Subtraction Funnel (`Eliminate → Merge → Replace`) & North Star Alignment**: Cut unnecessary flows/pages, merge into existing workspace foundations, or replace custom code with off-the-shelf/OSS tools before coding, and lock the project's **3-line North Star Compass** (Core North Star / Persistent Non-Goals / Trade-off Priority) into the top of `AGENTS.md` upon kickoff.
 - **3-Option Trade-off Matrix**: Always compare **Option A (10x Lean Breakthrough) / Option B (Verified Open-Source Adaptation via live search) / Option C (Minimal Custom Build)** with exit costs and minimum falsification checks—zero fabricated ROI percentages.
 - **One-Way Doors & Pre-Mortem**: Require an [ADR](./templates/en/ADR_TEMPLATE.md) + human approval for irreversible choices, and derive Top 3 failure modes 3 months post-launch upfront.
 
@@ -79,7 +79,7 @@ See [bin/ai-cto.mjs](./bin/ai-cto.mjs) and [ADR-0003](./docs/en/adr/ADR-0003-V3-
 | `distill <dir> [--lang zh\|en] [--json]` | **Sanitized Lesson Extractor**: Extracts bulleted & numbered rules from project memory and scrubs IPs, URLs, emails, user paths, and credentials into candidate cards. |
 
 ### 5. 3-Layer Documentation & Anti-Amnesia Memory System
-- **Layer 1 · Single-Project Living Docs ([templates/en/](./templates/en/))**: `AGENTS.md` (3-min map & redlines), `PROJECT_STATE.md` (runtime baseline, `WONT_FIX_FOR_NOW` list, and top **Session Handoff Block**), `PROJECT_MEMORY.md` (append-only rules & postmortems), `docs/adr/`, and `.gitignore`d `SECRETS.local.md`.
+- **Layer 1 · Single-Project Living Docs ([templates/en/](./templates/en/))**: `AGENTS.md` (with top **3-line North Star Compass**—Core North Star, Persistent Non-Goals, Trade-off Priority—auto-loaded on turn 1 without a separate `VISION.md`, plus 3-min map & redlines), `PROJECT_STATE.md` (runtime baseline, `WONT_FIX_FOR_NOW` list, and top **Session Handoff Block**), `PROJECT_MEMORY.md` (append-only rules & postmortems), `docs/adr/`, and `.gitignore`d `SECRETS.local.md`.
 - **Layer 2 · Cross-Project Sanitized Knowledge Base ([knowledge_base/en/](./knowledge_base/en/README.md))**: 11 sanitized production cards (`9 VERIFIED` + `2 CANDIDATE`: [KN-QUAL-002](./knowledge_base/en/KN-QUAL-002-tarball-mtime-and-heuristic-cache.md) & [KN-AI-002](./knowledge_base/en/KN-AI-002-reasoning-effort-and-multimodal-dimension-guardrails.md)) covering shared-host isolation, irreversible IM cards, Electron renderer/Node boundary isolation, unique-key pagination, prod-only DB rollback tx tests, control-group falsification & 4-item deploy readback, in-memory tarball `mtime=0` heuristic caching, zero-secret PII logs, Windows dual-shell compatibility, advisory AI / monolith edits, and reasoning-model proxy latency & multimodal pixel guardrails.
 - **Layer 3 · Personal Engineering Brain (`memory/user_brain/` & [evaluations/project_usage/](./evaluations/project_usage/README.md))**: 5 user-profile files kept private during plugin packaging. Includes **Proactive Lesson Capture** (on non-trivial bug/incident fixes, AI summarizes a 1-line sanitized lesson and asks to save) under the **4-Tier Self-Evolution Boundary** (`<=20` logical cards; frozen safety constitution).
 
@@ -126,6 +126,6 @@ See [Getting Started (EN)](./docs/en/GETTING_STARTED.md) for full setup and chat
 
 ## Versioning & License
 
-- **Current Sealed Version**: **`v3.5.0`** (risk-placed 1-round adversarial review + `no-op / auto-fix / ask-user` triage, disposable `git worktree` isolation, intent + settled-decisions review packet, anti-source-grep fake test rule, two-tier targeted vs pre-release regression, absent-reviewer summaries with unverified/override honesty, entry-doc anti-bloat & human-review miss calibration, and 11 sanitized production pitfall cards; continuing `PROJECT_STATE.md` drift probes, single-source `package.json` version parity, Liquid Glass brand icon, OIDC provenance publishing, 8-hop Electron boundary probe, and full 5-host `zh-CN` / `en` parity).
+- **Current Sealed Version**: **`v3.5.1`** (zero-bloat **3-line North Star Compass** embedded at the top of `AGENTS.md`—Core North Star, Persistent Non-Goals, and Trade-off Priority—wired across framing/onboarding, routine design-fork alignment, and adversarial review without adding a separate `VISION.md`; continuing risk-placed 1-round adversarial review + `no-op / auto-fix / ask-user` triage, disposable `git worktree` isolation, intent + settled-decisions review packet, anti-source-grep fake test rule, two-tier targeted vs pre-release regression, absent-reviewer summaries with unverified/override honesty, entry-doc anti-bloat & human-review miss calibration, 11 sanitized production pitfall cards, `PROJECT_STATE.md` drift probes, OIDC provenance publishing, 8-hop Electron boundary probe, and full 5-host `zh-CN` / `en` parity).
 - **Historical Archive**: `v2.1.2` full legacy governance docs & mock runtime preserved permanently via Git tag `v2.1.2`.
 - **License**: [Apache License 2.0](./LICENSE).

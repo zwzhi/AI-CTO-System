@@ -96,6 +96,10 @@ test('CLI-02 init supports dry-run, Tier S vs M, .gitignore safeguard, and never
       const applyS = runCli(['init', dirS, '--tier', 'S', '--json']);
       assert.equal(applyS.status, 0);
       assert.ok(fs.existsSync(path.join(dirS, 'AGENTS.md')));
+      const agentsS = fs.readFileSync(path.join(dirS, 'AGENTS.md'), 'utf8');
+      assert.ok(agentsS.includes('北极星罗盘') && agentsS.includes('核心北极星'), 'zh AGENTS.md must include North Star Compass heading and Core North Star');
+      assert.ok(agentsS.includes('Persistent Non-Goals') && agentsS.includes('Trade-off Priority'), 'zh AGENTS.md must include 3-line North Star Compass fields');
+      assert.ok(!agentsS.includes('{{'), 'zh AGENTS.md must have zero unreplaced placeholders');
       assert.ok(!fs.existsSync(path.join(dirS, 'PROJECT_STATE.md')), 'Tier S init must not force PROJECT_STATE.md');
       assert.ok(!fs.existsSync(path.join(dirS, 'PROJECT_MEMORY.md')), 'Tier S init must not force PROJECT_MEMORY.md');
       const gitignoreS = fs.readFileSync(path.join(dirS, '.gitignore'), 'utf8');
@@ -331,6 +335,7 @@ test('CLI-08 init and distill support --lang en cleanly with zero unreplaced pla
     const stateText = fs.readFileSync(path.join(dir, 'PROJECT_STATE.md'), 'utf8');
     const memoryText = fs.readFileSync(path.join(dir, 'PROJECT_MEMORY.md'), 'utf8');
     assert.ok(agentsText.includes('3-Minute Project Overview') || agentsText.includes('Non-Negotiable Engineering Redlines'));
+    assert.ok(agentsText.includes('North Star Compass') && agentsText.includes('Core North Star') && agentsText.includes('Persistent Non-Goals') && agentsText.includes('Trade-off Priority'), 'en AGENTS.md must include 3-line North Star Compass');
     assert.ok(!agentsText.includes('{{') && !stateText.includes('{{') && !memoryText.includes('{{'), 'must have zero unreplaced placeholders');
 
     fs.appendFileSync(path.join(dir, 'PROJECT_MEMORY.md'), '\n- Guardrail: Never store raw credentials or 192.168.1.50 in repository files.\n', 'utf8');
