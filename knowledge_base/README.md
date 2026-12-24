@@ -20,6 +20,7 @@
 | `KN-DATA-002` | `DATA` | `VERIFIED` | 无预发环境 / 迁移历史漂移的生产库 | [生产库 Schema 变更与事务回滚测试](./KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md) |
 | `KN-QUAL-001` | `QUAL` | `VERIFIED` | Bug 修复回归 / 构建发版上线 | [旧构建对照组复现与发版四项硬读回](./KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md) |
 | `KN-QUAL-002` | `QUAL` | `CANDIDATE` | Python 内存归档发版 / 静态页强缓存 | [内存归档发版 mtime=0 启发式强缓存与静态资源防呆](./KN-QUAL-002-tarball-mtime-and-heuristic-cache.md) |
+| `KN-QUAL-003` | `QUAL` | `CANDIDATE` | Vite + Electron 多入口构建 / 产物防堆积 | [Vite + Electron 多入口构建清空防堆积与安装包体量防呆](./KN-QUAL-003-vite-electron-stale-chunk-cleanup.md) |
 | `KN-SEC-001` | `SEC` | `VERIFIED` | 凭据管理 / 员工与业务数据排障 | [凭据零入库与日志 PII 最小化](./KN-SEC-001-zero-secret-and-pii-minimization.md) |
 | `KN-ENV-001` | `ENV` | `VERIFIED` | Windows 中文用户目录 / 双 Shell / Git 换行符 | [Windows 中文环境与双 Shell 兼容铁律](./KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md) |
 | `KN-AI-001` | `AI` | `VERIFIED` | AI 辅助决策边界 / >3000 行巨石模块修改 | [AI 建议权隔离与巨石模块改动守则](./KN-AI-001-advisory-ai-boundary-and-monolith-modification.md) |

@@ -20,6 +20,7 @@
 | `KN-DATA-002` | `DATA` | `VERIFIED` | Prod-only DB / drifted migration history | [Prod-Only Schema Changes & Rollback Tx Testing](./KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md) |
 | `KN-QUAL-001` | `QUAL` | `VERIFIED` | Bugfix regression / build & release | [Control-Group Falsification & 4-Item Deploy Readback](./KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md) |
 | `KN-QUAL-002` | `QUAL` | `CANDIDATE` | Python in-memory tarballs / stale static cache | [In-Memory Tarball mtime=0 Heuristic Caching & Static Revalidation](./KN-QUAL-002-tarball-mtime-and-heuristic-cache.md) |
+| `KN-QUAL-003` | `QUAL` | `CANDIDATE` | Vite + Electron multi-entry builds / artifact bloat | [Vite + Electron Multi-Entry emptyOutDir Cleanup & Artifact Bloat Prevention](./KN-QUAL-003-vite-electron-stale-chunk-cleanup.md) |
 | `KN-SEC-001` | `SEC` | `VERIFIED` | Credential isolation / PII troubleshooting | [Zero-Secret Repo & PII-Minimized Logs](./KN-SEC-001-zero-secret-and-pii-minimization.md) |
 | `KN-ENV-001` | `ENV` | `VERIFIED` | Windows Unicode paths / dual shells / Git CRLF | [Windows Unicode, Dual-Shell & Line-Ending Rules](./KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md) |
 | `KN-AI-001` | `AI` | `VERIFIED` | Advisory AI boundary / >3000-LOC monolith edits | [Advisory AI Boundary & Monolith Modification Rules](./KN-AI-001-advisory-ai-boundary-and-monolith-modification.md) |
