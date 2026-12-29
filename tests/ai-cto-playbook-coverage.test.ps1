@@ -168,6 +168,12 @@ $pkgVersion = ((Get-Content -LiteralPath (Join-Path $root 'package.json') -Raw -
 $codexManifest = (Get-Content -LiteralPath (Join-Path $root '.codex-plugin\plugin.json') -Raw -Encoding UTF8) | ConvertFrom-Json
 Assert-True ($codexManifest.version -eq $pkgVersion) "Codex plugin manifest version ($($codexManifest.version)) must match package.json ($pkgVersion)."
 Assert-True ($codexManifest.interface.longDescription.Contains("$($knCards.Count) production pitfall cards")) "Codex plugin longDescription must mention '$($knCards.Count) production pitfall cards'."
+$readmeZhText = Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw -Encoding UTF8
+$readmeEnText = Get-Content -LiteralPath (Join-Path $root 'README_EN.md') -Raw -Encoding UTF8
+$rootSkillText = Get-Content -LiteralPath (Join-Path $root 'SKILL.md') -Raw -Encoding UTF8
+Assert-True ($readmeZhText.Contains("$($knCards.Count) 张脱敏")) "README.md must mention '$($knCards.Count) 张脱敏'."
+Assert-True ($readmeEnText.Contains("$($knCards.Count) sanitized production")) "README_EN.md must mention '$($knCards.Count) sanitized production'."
+Assert-True ($rootSkillText.Contains("$($knCards.Count) 张脱敏")) "SKILL.md must mention '$($knCards.Count) 张脱敏'."
 
 foreach ($verDoc in @('README.md', 'README_EN.md', 'SKILL.md', 'docs\GETTING_STARTED.md', 'docs\en\GETTING_STARTED.md')) {
   $verText = Get-Content -LiteralPath (Join-Path $root $verDoc) -Raw -Encoding UTF8

@@ -146,7 +146,7 @@ flowchart TD
 - **`SECRETS.local.md`**：仅存本机且自动写入 `.gitignore` 的凭据索引，仓库与对话中只提键名。
 
 #### 第二层：跨项目脱敏实战避坑库（[knowledge_base/](./knowledge_base/README.md) & [经验卡模板](./templates/KNOWLEDGE_CARD_TEMPLATE.md)）
-沉淀自真实生产项目踩坑（经严格脱敏，可随插件安全分发），当前内置 **11 张脱敏避坑卡**（9 张 `VERIFIED` + 2 张 `CANDIDATE`）：
+沉淀自真实生产项目踩坑（经严格脱敏，可随插件安全分发），当前内置 **12 张脱敏避坑卡**（9 张 `VERIFIED` + 3 张 `CANDIDATE`）：
 - [KN-ARCH-001](./knowledge_base/KN-ARCH-001-shared-server-and-db-isolation.md)：多项目共享单机与数据库隔离红线、磁盘 `<10%` 熔断与原子切换回滚
 - [KN-ARCH-002](./knowledge_base/KN-ARCH-002-notification-and-workflow-blast-radius.md)：不可撤回消息沙箱覆写、批处理全量失败告警与低代码写表防坑
 - [KN-ARCH-003](./knowledge_base/KN-ARCH-003-electron-renderer-node-boundary.md)：Electron / 双端构建的渲染层与 Node 内置模块硬隔离（支持 8 跳传递引入追踪拦截）
@@ -154,6 +154,7 @@ flowchart TD
 - [KN-DATA-002](./knowledge_base/KN-DATA-002-prod-only-schema-and-rollback-tx-testing.md)：无独立预发与迁移漂移下的 Schema 变更纪律及真库事务回滚测试
 - [KN-QUAL-001](./knowledge_base/KN-QUAL-001-falsifiable-control-group-and-deploy-readback.md)：旧构建对照组失败复现与发版后四项硬读回
 - [KN-QUAL-002](./knowledge_base/KN-QUAL-002-tarball-mtime-and-heuristic-cache.md)：Python 内存归档 `mtime=0` 启发式强缓存与静态资源防呆（`CANDIDATE`）
+- [KN-QUAL-003](./knowledge_base/KN-QUAL-003-vite-electron-stale-chunk-cleanup.md)：Vite + Electron 多入口构建清空防堆积与安装包体量防呆（`CANDIDATE`）
 - [KN-SEC-001](./knowledge_base/KN-SEC-001-zero-secret-and-pii-minimization.md)：凭据本机隔离（`stdin` 传参）与排查日志 PII 最小化
 - [KN-ENV-001](./knowledge_base/KN-ENV-001-windows-unicode-dual-shell-and-line-endings.md)：Windows 中文路径、PowerShell 无 BOM UTF-8、双 Shell 与 LF 脚本保护
 - [KN-AI-001](./knowledge_base/KN-AI-001-advisory-ai-boundary-and-monolith-modification.md)：AI 建议权与人类决断权隔离、`>3,000` 行巨石模块改前全搜副作用
@@ -209,7 +210,7 @@ AI-CTO-System/
 │   ├── GETTING_STARTED.md
 │   └── adr/                         # ADR-0001..0003 核心架构决策记录
 ├── templates/                       # AGENTS / PROJECT_STATE / PROJECT_MEMORY / ADR / KNOWLEDGE_CARD
-├── knowledge_base/                  # 11 张脱敏生产实战避坑卡（KN-*）
+├── knowledge_base/                  # 12 张脱敏生产实战避坑卡（KN-*）
 ├── memory/user_brain/               # 5 份个人研发画像（分发插件时自动隔离）
 ├── evaluations/project_usage/       # 经授权的项目使用反馈归档边界说明
 ├── scripts/                         # install-ai-cto-skill.ps1/.sh / build-ai-cto-plugin.ps1
@@ -270,6 +271,6 @@ node bin/ai-cto.mjs distill /path/to/project --lang zh
 
 ## 版本演进与许可证
 
-- **当前版本**：**`v3.5.1`**（在 `AGENTS.md` 顶部嵌入零膨胀 **3 行北极星罗盘**——核心北极星 / 长期抗拒歪路 / 两难取舍优先级，贯通「立项接管定星 → 编码分叉对星 → 独立复审验星」防弯路闭环；延续风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码匹配假测试铁律、两段式最终产物验证、不在场拍板单、入口防肥胖与人工审稿校准、11 张脱敏实战避坑卡、`PROJECT_STATE.md` 漂移探针、OIDC 免密钥发布、Electron 8 跳边界探针与五宿主全双语对齐）。
+- **当前版本**：**`v3.5.1`**（在 `AGENTS.md` 顶部嵌入零膨胀 **3 行北极星罗盘**——核心北极星 / 长期抗拒歪路 / 两难取舍优先级，贯通「立项接管定星 → 编码分叉对星 → 独立复审验星」防弯路闭环；延续风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码匹配假测试铁律、两段式最终产物验证、不在场拍板单、入口防肥胖与人工审稿校准、12 张脱敏实战避坑卡、`PROJECT_STATE.md` 漂移探针、OIDC 免密钥发布、Electron 8 跳边界探针与五宿主全双语对齐）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。
