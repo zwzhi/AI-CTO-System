@@ -34,17 +34,17 @@
 3. **Decouple Verification Strength by Phase**: During rapid prototyping and routine local commits, run targeted checks on affected modules on the latest build + `ai-cto gate`; run full Control-Group Falsification + final-artifact full regression + 4-item deploy readback at milestone closure and production release.
 4. **Uninterrupted Local Loop & North Star Alignment**: Once requirements are clear, resolve local design forks against the top **3-line North Star Compass** in `AGENTS.md` (Core North Star / Persistent Non-Goals / Trade-off Priority) to self-prune over-engineering upfront, then complete local "edit → test → fix errors & deterministic `auto-fix` mechanical findings until green" in one pass; pause only for `ask-user` product-intent ambiguities or remote/production One-Way Doors (`commit / push / deploy / prod data writes`).
 
-## 3. Five-Host Execution Surface Mapping (`Codex / ZCode / Claude Code / Cursor / Antigravity`)
+## 3. Seven-Host Execution Surface Mapping (`Codex / ZCode / Claude Code / Cursor / Antigravity / WorkBuddy / Doubao`)
 
-| Governance Need | Codex / ZCode | Claude Code | Cursor | Antigravity (AGY) |
-|---|---|---|---|---|
-| Local development | Direct workspace | Direct workspace (`CLAUDE.md` via `@AGENTS.md`) | Direct workspace (Agent / `.cursor/skills`) | Plan / Execute direct workspace |
-| `L3+` 1-round review / parallel | Subagent / Worktree | Task Subagents | Subagents / Composer | `invoke_subagent` (`research` / `self`) or `run_workflow` |
-| External data & browser test | MCP / Plugin | MCP / Bash | MCP / Browser | MCP Servers / `browser` subagent / Plugins |
-| Long-running / periodic checks | Goal / Cron | Hooks / Scheduled | Background Agents | `/goal` + `update_steps` / `schedule` |
-| High-risk & stage gates | Controlled workspace + Approval | Permission Prompts + Hooks | Confirmation / Checkpoints | Plan Mode design approval + separated auth readback |
+| Governance Need | Codex / ZCode | Claude Code | Cursor | Antigravity (AGY) | WorkBuddy | Doubao (豆包) |
+|---|---|---|---|---|---|---|
+| Local dev & install | Direct workspace | Direct workspace (`CLAUDE.md` via `@AGENTS.md`) | Direct workspace (Agent / `.cursor/skills`) | Plan / Execute direct workspace | Direct workspace + Shell (`~/.workbuddy/skills` or `.zip` import) | Work-Task local workspace or pure-chat advisory (`~/Doubao/skills` or GUI skill upload) |
+| `L3+` 1-round review / parallel | Subagent / Worktree | Task Subagents | Subagents / Composer | `invoke_subagent` (`research` / `self`) or `run_workflow` | Teams / Subagents | Single-session adversarial checklist |
+| External data & browser test | MCP / Plugin | MCP / Bash | MCP / Browser | MCP Servers / `browser` subagent / Plugins | MCP Connectors / Built-in Browser | Connectors / MCP |
+| Long-running / periodic checks | Goal / Cron | Hooks / Scheduled | Background Agents | `/goal` + `update_steps` / `schedule` | Tasks / Automations | Work-Task mode |
+| High-risk & stage gates | Controlled workspace + Approval | Permission Prompts + Hooks | Confirmation / Checkpoints | Plan Mode design approval + separated auth readback | MCP Approvals + separated auth readback | Human confirmation + **No-Shell Anti-Fabrication Guardrail** |
 
-If a Host Surface is unavailable, report `NOT_AVAILABLE` honestly—never fabricate execution results.
+If a Host Surface is unavailable, report `NOT_AVAILABLE` honestly—never fabricate execution results. Specifically in **Doubao pure-chat mode (without local shell/filesystem access)**, run cognitive framing, North Star alignment, 3-option trade-offs, and snippet review normally, report `ai-cto` CLI probes as `NOT_AVAILABLE` (optionally giving `npx ai-cto-system inspect <dir>` for local execution), and **never fabricate static scan or runtime test outputs**.
 
 ## 4. Non-Negotiable Engineering Redlines
 

@@ -26,7 +26,7 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       cat <<'EOF'
-Usage: install-ai-cto-skill.sh [--host codex|zcode|claude|cursor|antigravity|all] [--skill-root DIR] [--plugin-root DIR] [--remove]
+Usage: install-ai-cto-skill.sh [--host codex|zcode|claude|cursor|workbuddy|doubao|antigravity|all] [--skill-root DIR] [--plugin-root DIR] [--remove]
 EOF
       exit 0
       ;;
@@ -51,7 +51,7 @@ if [[ "$TARGET_HOST" == "all" ]]; then
     echo "--host all cannot be combined with --skill-root or --plugin-root" >&2
     exit 1
   fi
-  for h in antigravity codex zcode claude cursor; do
+  for h in antigravity codex zcode claude cursor workbuddy doubao; do
     echo "=== HOST: $h ==="
     if [[ "$REMOVE" -eq 1 ]]; then
       bash "$0" --host "$h" --remove
@@ -104,7 +104,7 @@ if [[ "$TARGET_HOST" == "antigravity" && -z "$SKILL_ROOT" ]]; then
   "name": "ai-cto-system",
   "displayName": "AI CTO System",
   "version": "$PKG_VERSION",
-  "description": "Principal Architect & Quality Gatekeeper entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
+  "description": "Principal Architect & Quality Gatekeeper entry for Antigravity, Claude Code, Cursor, Codex, ZCode, WorkBuddy, and Doubao.",
   "logo": "assets/logo.png",
   "author": {
     "name": "AI CTO System"
@@ -144,10 +144,12 @@ fi
 
 if [[ -z "$SKILL_ROOT" ]]; then
   case "$TARGET_HOST" in
-    codex)  SKILL_ROOT="$HOME/.codex/skills" ;;
-    zcode)  SKILL_ROOT="$HOME/.zcode/skills" ;;
-    claude) SKILL_ROOT="$HOME/.claude/skills" ;;
-    cursor) SKILL_ROOT="$HOME/.cursor/skills" ;;
+    codex)     SKILL_ROOT="$HOME/.codex/skills" ;;
+    zcode)     SKILL_ROOT="$HOME/.zcode/skills" ;;
+    claude)    SKILL_ROOT="$HOME/.claude/skills" ;;
+    cursor)    SKILL_ROOT="$HOME/.cursor/skills" ;;
+    workbuddy) SKILL_ROOT="${WORKBUDDY_HOME:-$HOME/.workbuddy}/skills" ;;
+    doubao)    SKILL_ROOT="$HOME/Doubao/skills" ;;
     *)
       echo "Unsupported host: $TARGET_HOST" >&2
       exit 1
@@ -156,7 +158,46 @@ if [[ -z "$SKILL_ROOT" ]]; then
 fi
 
 mkdir -p "$SKILL_ROOT"
+[[ "$SKILL_ROOT" != "/" ]] && SKILL_ROOT="${SKILL_ROOT%/}"
 DEST="$SKILL_ROOT/ai-cto-system"
+
+if [[ "$TARGET_HOST" == "workbuddy" || "$TARGET_HOST" == "doubao" ]]; then
+  MARKER="$DEST/.ai-cto-source.json"
+  PKG_VERSION="$(grep -o '"version":[[:space:]]*"[^"]*"' "$REPO_ROOT/package.json" | head -n 1 | cut -d'"' -f4)"
+  is_verified_dir() {
+    [[ -d "$DEST" && ! -L "$DEST" && -f "$MARKER" ]] && grep -Fq "\"canonicalSkillSource\": \"$SOURCE_DIR\"" "$MARKER" || return 1
+    [[ -z "$(cd "$DEST" && find . \( -type f -o -type l \) ! -path './SKILL.md' ! -path './agents/openai.yaml' ! -path './.ai-cto-source.json')" ]]
+  }
+  if [[ "$REMOVE" -eq 1 ]]; then
+    [[ ! -L "$DEST" && ! -e "$DEST" ]] && { echo "NOT_INSTALLED"; exit 0; }
+    if [[ -L "$DEST" ]]; then
+      [[ "$(cd -P "$DEST" && pwd -P)" == "$SOURCE_DIR" ]] || { echo "Refusing to remove unverified path: $DEST" >&2; exit 1; }
+      rm "$DEST"
+    else
+      is_verified_dir || { echo "Refusing to remove unverified path: $DEST" >&2; exit 1; }
+      rm -f "$DEST/agents/openai.yaml" "$DEST/SKILL.md" "$MARKER"
+      rmdir "$DEST/agents" "$DEST" 2>/dev/null || true
+    fi
+    printf 'REMOVED\nSource: %s\nDiscovery: %s\n' "$SOURCE_DIR" "$DEST"; exit 0
+  fi
+  WAS_VERIFIED=0
+  if [[ -L "$DEST" ]]; then
+    [[ "$(cd -P "$DEST" && pwd -P)" == "$SOURCE_DIR" ]] || { echo "Refusing to replace conflicting path: $DEST" >&2; exit 1; }
+    rm "$DEST"
+  elif [[ -e "$DEST" ]]; then
+    is_verified_dir || { echo "Refusing to replace conflicting path: $DEST" >&2; exit 1; }
+    WAS_VERIFIED=1
+  fi
+  STATUS="INSTALLED"
+  if [[ "$WAS_VERIFIED" -eq 1 ]] && cmp -s "$SOURCE_DIR/SKILL.md" "$DEST/SKILL.md" && cmp -s "$SOURCE_DIR/agents/openai.yaml" "$DEST/agents/openai.yaml" && grep -Fq "\"version\": \"$PKG_VERSION\"" "$MARKER"; then
+    STATUS="ALREADY_INSTALLED"
+  fi
+  mkdir -p "$DEST/agents"
+  cp "$SOURCE_DIR/SKILL.md" "$DEST/SKILL.md"
+  cp "$SOURCE_DIR/agents/openai.yaml" "$DEST/agents/openai.yaml"
+  printf '{\n  "canonicalRepositoryRoot": "%s",\n  "canonicalSkillSource": "%s",\n  "targetHost": "%s",\n  "version": "%s"\n}\n' "$REPO_ROOT" "$SOURCE_DIR" "$TARGET_HOST" "$PKG_VERSION" > "$MARKER"
+  printf '%s\nSource: %s\nDiscovery: %s\n' "$STATUS" "$SOURCE_DIR" "$DEST"; exit 0
+fi
 
 if [[ "$REMOVE" -eq 1 ]]; then
   if [[ ! -L "$DEST" && ! -e "$DEST" ]]; then

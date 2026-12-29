@@ -45,6 +45,7 @@ try {
     'LICENSE',
     'README.md',
     'README_EN.md',
+    'SKILL.md',
     'package.json',
     '.codex-plugin\plugin.json',
     'assets\logo.svg',

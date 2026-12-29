@@ -66,9 +66,10 @@ For Skill selection, default to one `Primary Skill` and no more than two `Suppor
 
 Load authority documents only after routing. Resolve the AI CTO authority root without assuming a machine-specific path:
 
-1. Use the absolute `AI_CTO_SYSTEM_ROOT` environment variable when it points to a readable repository root;
-2. otherwise read `canonicalRepositoryRoot` from `.antigravity-source.json` in the installed plugin root, resolve a symlinked/Junctioned `skills/ai-cto-system` target (two levels up), or use the workspace/repository root containing `skills/ai-cto-system/SKILL.md` and `docs/00-CONSTITUTION_AND_ROUTING.md`;
-3. if the host does not expose either location, report `NOT_AVAILABLE` and ask the user for the repository root.
+1. If `docs/00-CONSTITUTION_AND_ROUTING.md` exists beside this `SKILL.md` or under `./base/` (self-contained `.zip`/folder imports in WorkBuddy or Doubao), use that directory directly;
+2. otherwise use the absolute `AI_CTO_SYSTEM_ROOT` environment variable when it points to a readable repository root;
+3. otherwise read `canonicalRepositoryRoot` from `.ai-cto-source.json` (beside `SKILL.md`) or `.antigravity-source.json` (in plugin root), resolve a symlinked/Junctioned `skills/ai-cto-system` target (two levels up), or use the workspace/repository root containing `skills/ai-cto-system/SKILL.md` and `docs/00-CONSTITUTION_AND_ROUTING.md`;
+4. if none is available (e.g., pure-chat mode without local filesystem access), report `NOT_AVAILABLE` for local Playbook/CLI files and either ask for the root or run cognitive-only framing/review without fabricating file or CLI outputs.
 
 Never hard-code a developer's local path, silently fall back to a different repository, or invent missing authority documents.
 
@@ -109,4 +110,4 @@ When `AI_CTO_SYSTEM_ROOT` is resolved, prefer deterministic CLI evidence over gu
 
 ## Host execution plane
 
-Treat the active host (`Codex App / CLI / IDE`, `ZCode`, `Claude Code`, `Cursor`, or `Antigravity / AGY`) as the execution plane for models, files, shell, subagents, skills, MCP, and permissions, and `AI-CTO-System` as the governance and probe plane. Use `docs/00-CONSTITUTION_AND_ROUTING.md` to map host surfaces. If a host surface is unavailable, report `NOT_AVAILABLE` and never fabricate tool execution or runtime results.
+Treat the active host (`Codex App / CLI / IDE`, `ZCode`, `Claude Code`, `Cursor`, `Antigravity / AGY`, `WorkBuddy`, or `Doubao / 豆包`) as the execution plane for models, files, shell, subagents, skills, MCP, and permissions, and `AI-CTO-System` as the governance and probe plane. Use `docs/00-CONSTITUTION_AND_ROUTING.md` to map host surfaces. If a host surface (such as local shell/filesystem in Doubao pure-chat mode) is unavailable, report `NOT_AVAILABLE` for CLI probes, perform cognitive architecture/review governance only, and never fabricate tool execution, `ai-cto` CLI output, or runtime results.

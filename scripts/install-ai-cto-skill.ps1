@@ -1,6 +1,6 @@
 ﻿[CmdletBinding()]
 param(
-  [ValidateSet('codex', 'zcode', 'claude', 'cursor', 'antigravity', 'all')]
+  [ValidateSet('codex', 'zcode', 'claude', 'cursor', 'workbuddy', 'doubao', 'antigravity', 'all')]
   [string]$TargetHost = 'codex',
   [string]$SkillRoot = '',
   [string]$PluginRoot = '',
@@ -64,10 +64,50 @@ function Remove-DirectoryIfEmpty {
 
   if (Test-Path -LiteralPath $Path -PathType Container) {
     $entries = @(Get-ChildItem -LiteralPath $Path -Force)
-    if ($entries.Count -eq 0) {
-      Remove-Item -LiteralPath $Path -Force
-    }
+    if ($entries.Count -eq 0) { Remove-Item -LiteralPath $Path -Force }
   }
+}
+
+function Ensure-Directory {
+  param([Parameter(Mandatory = $true)][string]$Path)
+  if (-not (Test-Path -LiteralPath $Path)) { New-Item -ItemType Directory -Path $Path -Force | Out-Null }
+}
+
+function Write-InstallOutput {
+  param(
+    [Parameter(Mandatory = $true)][string]$Status,
+    [Parameter(Mandatory = $true)][string]$SourcePath,
+    [Parameter(Mandatory = $true)][string]$DiscoveryPath,
+    [string]$PluginRootPath = ''
+  )
+  Write-Output $Status
+  Write-Output "Source: $SourcePath"
+  if (-not [string]::IsNullOrWhiteSpace($PluginRootPath)) { Write-Output "PluginRoot: $PluginRootPath" }
+  Write-Output "Discovery: $DiscoveryPath"
+}
+
+function Test-VerifiedSkillDir {
+  param(
+    [Parameter(Mandatory = $true)][string]$DestPath,
+    [Parameter(Mandatory = $true)][string]$MarkerPath,
+    [Parameter(Mandatory = $true)][string]$CanonicalSource,
+    [Parameter(Mandatory = $true)][string[]]$AllowedFiles
+  )
+
+  if (-not (Test-Path -LiteralPath $DestPath -PathType Container)) { return $false }
+  if (-not (Test-Path -LiteralPath $MarkerPath -PathType Leaf)) { return $false }
+  try {
+    $marker = Get-Content -LiteralPath $MarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($marker.canonicalSkillSource -ne $CanonicalSource) { return $false }
+  }
+  catch { return $false }
+  $actualFiles = @(Get-ChildItem -LiteralPath $DestPath -Recurse -File -Force | ForEach-Object {
+    $_.FullName.Substring($DestPath.Length).TrimStart('\')
+  })
+  foreach ($rel in $actualFiles) {
+    if ($AllowedFiles -notcontains $rel) { return $false }
+  }
+  return $true
 }
 
 try {
@@ -82,7 +122,7 @@ try {
     if (-not [string]::IsNullOrWhiteSpace($SkillRoot) -or -not [string]::IsNullOrWhiteSpace($PluginRoot)) {
       throw '-TargetHost all cannot be combined with custom -SkillRoot or -PluginRoot.'
     }
-    foreach ($h in @('antigravity', 'codex', 'zcode', 'claude', 'cursor')) {
+    foreach ($h in @('antigravity', 'codex', 'zcode', 'claude', 'cursor', 'workbuddy', 'doubao')) {
       Write-Output "=== HOST: $h ==="
       if ($Remove) {
         & $PSCommandPath -TargetHost $h -Remove
@@ -121,92 +161,49 @@ try {
     $destMetadataFile = Join-Path $destAgentsDir 'openai.yaml'
     $sourceSkillHash = (Get-FileHash -LiteralPath $skillFile -Algorithm SHA256).Hash
     $sourceMetaHash = (Get-FileHash -LiteralPath $metadataFile -Algorithm SHA256).Hash
+    $agyAllowed = @('SKILL.md', 'agents\openai.yaml')
 
     if (-not (Test-PathInside $destination $normalizedPluginRoot)) {
       throw 'Discovery path escaped the configured Antigravity plugin root.'
-    }
-
-    function Test-AgyGatewayVerified {
-      param([Parameter(Mandatory = $true)][string]$DestPath, [Parameter(Mandatory = $true)][string]$MarkerPath, [Parameter(Mandatory = $true)][string]$CanonicalSource)
-
-      if (-not (Test-Path -LiteralPath $MarkerPath -PathType Leaf)) {
-        return $false
-      }
-      try {
-        $marker = Get-Content -LiteralPath $MarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
-        if ($marker.canonicalSkillSource -ne $CanonicalSource) {
-          return $false
-        }
-      }
-      catch {
-        return $false
-      }
-      $allowedFiles = @('SKILL.md', 'agents\openai.yaml')
-      $actualFiles = @(Get-ChildItem -LiteralPath $DestPath -Recurse -File -Force | ForEach-Object {
-        $_.FullName.Substring($DestPath.Length).TrimStart('\')
-      })
-      foreach ($rel in $actualFiles) {
-        if ($allowedFiles -notcontains $rel) {
-          return $false
-        }
-      }
-      return $true
     }
 
     $existing = Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
 
     if ($Remove) {
       if ($null -eq $existing -and -not (Test-Path -LiteralPath $normalizedPluginRoot)) {
-        Write-Output 'NOT_INSTALLED'
-        Write-Output "Source: $source"
-        Write-Output "PluginRoot: $normalizedPluginRoot"
-        Write-Output "Discovery: $destination"
+        Write-InstallOutput 'NOT_INSTALLED' $source $destination $normalizedPluginRoot
         exit 0
       }
-
-      if ($null -eq $existing) {
-        throw "Refusing to remove an unverified discovery path: $destination"
-      }
+      if ($null -eq $existing) { throw "Refusing to remove an unverified discovery path: $destination" }
 
       $existingTarget = Get-JunctionTarget $existing
       if ($null -ne $existingTarget) {
-        if ($existingTarget -ne $source) {
-          throw "Refusing to remove an unverified discovery path: $destination"
-        }
+        if ($existingTarget -ne $source) { throw "Refusing to remove an unverified discovery path: $destination" }
         [System.IO.Directory]::Delete($destination, $false)
       }
       else {
-        if (-not (Test-AgyGatewayVerified -DestPath $destination -MarkerPath $sourceMarkerPath -CanonicalSource $source)) {
+        if (-not (Test-VerifiedSkillDir $destination $sourceMarkerPath $source $agyAllowed)) {
           throw "Refusing to remove an unverified discovery path: $destination"
         }
-        if (Test-Path -LiteralPath $destMetadataFile -PathType Leaf) {
-          Remove-Item -LiteralPath $destMetadataFile -Force
+        foreach ($f in @($destMetadataFile, $destSkillFile)) {
+          if (Test-Path -LiteralPath $f -PathType Leaf) { Remove-Item -LiteralPath $f -Force }
         }
         Remove-DirectoryIfEmpty -Path $destAgentsDir
-        if (Test-Path -LiteralPath $destSkillFile -PathType Leaf) {
-          Remove-Item -LiteralPath $destSkillFile -Force
-        }
         Remove-DirectoryIfEmpty -Path $destination
       }
 
       if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
         throw 'Canonical Skill source was unexpectedly affected during rollback.'
       }
-
       foreach ($generatedName in @('plugin.json', 'README.md', '.antigravity-source.json', 'assets\logo.png', 'assets\logo.svg')) {
         $generatedPath = Join-Path $normalizedPluginRoot $generatedName
-        if (Test-Path -LiteralPath $generatedPath -PathType Leaf) {
-          Remove-Item -LiteralPath $generatedPath -Force
-        }
+        if (Test-Path -LiteralPath $generatedPath -PathType Leaf) { Remove-Item -LiteralPath $generatedPath -Force }
       }
       Remove-DirectoryIfEmpty -Path (Join-Path $normalizedPluginRoot 'assets')
       Remove-DirectoryIfEmpty -Path $skillsDir
       Remove-DirectoryIfEmpty -Path $normalizedPluginRoot
 
-      Write-Output 'REMOVED'
-      Write-Output "Source: $source"
-      Write-Output "PluginRoot: $normalizedPluginRoot"
-      Write-Output "Discovery: $destination"
+      Write-InstallOutput 'REMOVED' $source $destination $normalizedPluginRoot
       exit 0
     }
 
@@ -214,51 +211,29 @@ try {
     if ($null -ne $existing) {
       $existingTarget = Get-JunctionTarget $existing
       if ($null -ne $existingTarget) {
-        if ($existingTarget -ne $source) {
-          throw "Refusing to replace a conflicting discovery path: $destination"
-        }
+        if ($existingTarget -ne $source) { throw "Refusing to replace a conflicting discovery path: $destination" }
         [System.IO.Directory]::Delete($destination, $false)
       }
       else {
-        if (-not (Test-AgyGatewayVerified -DestPath $destination -MarkerPath $sourceMarkerPath -CanonicalSource $source)) {
+        if (-not (Test-VerifiedSkillDir $destination $sourceMarkerPath $source $agyAllowed)) {
           throw "Refusing to replace a conflicting discovery path: $destination"
         }
         $wasVerifiedRealDir = $true
       }
     }
 
-    $isCurrent = $false
-    if ($wasVerifiedRealDir -and (Test-Path -LiteralPath $destSkillFile -PathType Leaf) -and (Test-Path -LiteralPath $destMetadataFile -PathType Leaf)) {
-      $destSkillHash = (Get-FileHash -LiteralPath $destSkillFile -Algorithm SHA256).Hash
-      $destMetaHash = (Get-FileHash -LiteralPath $destMetadataFile -Algorithm SHA256).Hash
-      if ($destSkillHash -eq $sourceSkillHash -and $destMetaHash -eq $sourceMetaHash) {
-        $isCurrent = $true
-      }
-    }
+    $isCurrent = $wasVerifiedRealDir -and (Test-Path -LiteralPath $destSkillFile -PathType Leaf) -and (Test-Path -LiteralPath $destMetadataFile -PathType Leaf) -and ((Get-FileHash -LiteralPath $destSkillFile -Algorithm SHA256).Hash -eq $sourceSkillHash) -and ((Get-FileHash -LiteralPath $destMetadataFile -Algorithm SHA256).Hash -eq $sourceMetaHash)
 
-    if (-not (Test-Path -LiteralPath $normalizedPluginRoot)) {
-      New-Item -ItemType Directory -Path $normalizedPluginRoot -Force | Out-Null
-    }
-    if (-not (Test-Path -LiteralPath $skillsDir)) {
-      New-Item -ItemType Directory -Path $skillsDir -Force | Out-Null
-    }
-    if (-not (Test-Path -LiteralPath $destination)) {
-      New-Item -ItemType Directory -Path $destination -Force | Out-Null
-    }
-    if (-not (Test-Path -LiteralPath $destAgentsDir)) {
-      New-Item -ItemType Directory -Path $destAgentsDir -Force | Out-Null
-    }
+    foreach ($dir in @($normalizedPluginRoot, $skillsDir, $destination, $destAgentsDir)) { Ensure-Directory $dir }
 
     $pkgVersion = ((Get-Content -LiteralPath (Join-Path $repositoryRoot 'package.json') -Raw -Encoding UTF8) | ConvertFrom-Json).version
     $manifestObj = [ordered]@{
       name = 'ai-cto-system'
       displayName = 'AI CTO System'
       version = $pkgVersion
-      description = 'Principal Architect & Quality Gatekeeper entry for Antigravity, Claude Code, Cursor, Codex, and ZCode.'
+      description = 'Principal Architect & Quality Gatekeeper entry for Antigravity, Claude Code, Cursor, Codex, ZCode, WorkBuddy, and Doubao.'
       logo = 'assets/logo.png'
-      author = [ordered]@{
-        name = 'AI CTO System'
-      }
+      author = [ordered]@{ name = 'AI CTO System' }
       repository = 'https://github.com/zwzhi/AI-CTO-System'
       suggestedPrompts = @(
         '我想做一个新项目，请先按 AI CTO System 做 Idea 分析，不要直接编码。',
@@ -266,15 +241,12 @@ try {
         '继续当前项目，读取 PROJECT_STATE.md 与 PROJECT_MEMORY.md 并推进下一个已授权任务。'
       )
     }
-    $manifestJson = ($manifestObj | ConvertTo-Json -Depth 4) + "`n"
-    Write-Utf8NoBom -Path (Join-Path $normalizedPluginRoot 'plugin.json') -Content $manifestJson
+    Write-Utf8NoBom -Path (Join-Path $normalizedPluginRoot 'plugin.json') -Content (($manifestObj | ConvertTo-Json -Depth 4) + "`n")
 
     $logoFile = Join-Path $repositoryRoot 'assets\logo.png'
     if (Test-Path -LiteralPath $logoFile -PathType Leaf) {
       $destAssetsDir = Join-Path $normalizedPluginRoot 'assets'
-      if (-not (Test-Path -LiteralPath $destAssetsDir)) {
-        New-Item -ItemType Directory -Path $destAssetsDir -Force | Out-Null
-      }
+      Ensure-Directory $destAssetsDir
       [System.IO.File]::Copy($logoFile, (Join-Path $destAssetsDir 'logo.png'), $true)
     }
 
@@ -297,30 +269,23 @@ try {
       metadataSha256 = $sourceMetaHash
       version = $pkgVersion
     }
-    $markerJson = ($markerObj | ConvertTo-Json -Depth 4) + "`n"
-    Write-Utf8NoBom -Path $sourceMarkerPath -Content $markerJson
+    Write-Utf8NoBom -Path $sourceMarkerPath -Content (($markerObj | ConvertTo-Json -Depth 4) + "`n")
 
-    if ($isCurrent) {
-      Write-Output 'ALREADY_INSTALLED'
-      Write-Output "Source: $source"
-      Write-Output "PluginRoot: $normalizedPluginRoot"
-      Write-Output "Discovery: $destination"
-      exit 0
-    }
-
-    Write-Output 'INSTALLED'
-    Write-Output "Source: $source"
-    Write-Output "PluginRoot: $normalizedPluginRoot"
-    Write-Output "Discovery: $destination"
+    Write-InstallOutput $(if ($isCurrent) { 'ALREADY_INSTALLED' } else { 'INSTALLED' }) $source $destination $normalizedPluginRoot
     exit 0
   }
 
   if ([string]::IsNullOrWhiteSpace($SkillRoot)) {
     switch ($TargetHost) {
-      'zcode'  { $SkillRoot = Join-Path $env:USERPROFILE '.zcode\skills' }
-      'claude' { $SkillRoot = Join-Path $env:USERPROFILE '.claude\skills' }
-      'cursor' { $SkillRoot = Join-Path $env:USERPROFILE '.cursor\skills' }
-      default  { $SkillRoot = Join-Path $env:USERPROFILE '.codex\skills' }
+      'zcode'     { $SkillRoot = Join-Path $env:USERPROFILE '.zcode\skills' }
+      'claude'    { $SkillRoot = Join-Path $env:USERPROFILE '.claude\skills' }
+      'cursor'    { $SkillRoot = Join-Path $env:USERPROFILE '.cursor\skills' }
+      'workbuddy' {
+        $wbHome = if (-not [string]::IsNullOrWhiteSpace($env:WORKBUDDY_HOME)) { $env:WORKBUDDY_HOME } else { Join-Path $env:USERPROFILE '.workbuddy' }
+        $SkillRoot = Join-Path $wbHome 'skills'
+      }
+      'doubao'    { $SkillRoot = Join-Path $env:USERPROFILE 'Doubao\skills' }
+      default     { $SkillRoot = Join-Path $env:USERPROFILE '.codex\skills' }
     }
   }
 
@@ -339,27 +304,98 @@ try {
 
   $existing = Get-Item -LiteralPath $destination -Force -ErrorAction SilentlyContinue
 
-  if ($Remove) {
-    if ($null -eq $existing) {
-      Write-Output 'NOT_INSTALLED'
-      Write-Output "Source: $source"
-      Write-Output "Discovery: $destination"
+  if ($TargetHost -in @('workbuddy', 'doubao')) {
+    $sourceMarkerPath = Join-Path $destination '.ai-cto-source.json'
+    $destSkillFile = Join-Path $destination 'SKILL.md'
+    $destAgentsDir = Join-Path $destination 'agents'
+    $destMetadataFile = Join-Path $destAgentsDir 'openai.yaml'
+    $sourceSkillHash = (Get-FileHash -LiteralPath $skillFile -Algorithm SHA256).Hash
+    $sourceMetaHash = (Get-FileHash -LiteralPath $metadataFile -Algorithm SHA256).Hash
+    $pkgVersion = ((Get-Content -LiteralPath (Join-Path $repositoryRoot 'package.json') -Raw -Encoding UTF8) | ConvertFrom-Json).version
+    $provAllowed = @('SKILL.md', 'agents\openai.yaml', '.ai-cto-source.json')
+
+    if ($Remove) {
+      if ($null -eq $existing) {
+        Write-InstallOutput 'NOT_INSTALLED' $source $destination
+        exit 0
+      }
+      $existingTarget = Get-JunctionTarget $existing
+      if ($null -ne $existingTarget) {
+        if ($existingTarget -ne $source) { throw "Refusing to remove an unverified discovery path: $destination" }
+        [System.IO.Directory]::Delete($destination, $false)
+      }
+      else {
+        if (-not (Test-VerifiedSkillDir $destination $sourceMarkerPath $source $provAllowed)) {
+          throw "Refusing to remove an unverified discovery path: $destination"
+        }
+        foreach ($f in @($destMetadataFile, $destSkillFile, $sourceMarkerPath)) {
+          if (Test-Path -LiteralPath $f -PathType Leaf) { Remove-Item -LiteralPath $f -Force }
+        }
+        Remove-DirectoryIfEmpty -Path $destAgentsDir
+        Remove-DirectoryIfEmpty -Path $destination
+      }
+      if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
+        throw 'Canonical Skill source was unexpectedly affected during rollback.'
+      }
+      Write-InstallOutput 'REMOVED' $source $destination
       exit 0
     }
 
+    $wasVerifiedRealDir = $false
+    if ($null -ne $existing) {
+      $existingTarget = Get-JunctionTarget $existing
+      if ($null -ne $existingTarget) {
+        if ($existingTarget -ne $source) { throw "Refusing to replace a conflicting discovery path: $destination" }
+        [System.IO.Directory]::Delete($destination, $false)
+      }
+      else {
+        if (-not (Test-VerifiedSkillDir $destination $sourceMarkerPath $source $provAllowed)) {
+          throw "Refusing to replace a conflicting discovery path: $destination"
+        }
+        $wasVerifiedRealDir = $true
+      }
+    }
+
+    $isCurrent = $false
+    if ($wasVerifiedRealDir -and (Test-Path -LiteralPath $destSkillFile -PathType Leaf) -and (Test-Path -LiteralPath $destMetadataFile -PathType Leaf) -and (Test-Path -LiteralPath $sourceMarkerPath -PathType Leaf)) {
+      $existingMarker = Get-Content -LiteralPath $sourceMarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+      if (((Get-FileHash -LiteralPath $destSkillFile -Algorithm SHA256).Hash -eq $sourceSkillHash) -and ((Get-FileHash -LiteralPath $destMetadataFile -Algorithm SHA256).Hash -eq $sourceMetaHash) -and ($existingMarker.PSObject.Properties.Name -contains 'version') -and ($existingMarker.version -eq $pkgVersion)) {
+        $isCurrent = $true
+      }
+    }
+
+    Ensure-Directory $destination
+    Ensure-Directory $destAgentsDir
+    [System.IO.File]::Copy($skillFile, $destSkillFile, $true)
+    [System.IO.File]::Copy($metadataFile, $destMetadataFile, $true)
+
+    $markerObj = [ordered]@{
+      canonicalRepositoryRoot = $repositoryRoot
+      canonicalSkillSource = $source
+      targetHost = $TargetHost
+      skillSha256 = $sourceSkillHash
+      metadataSha256 = $sourceMetaHash
+      version = $pkgVersion
+    }
+    Write-Utf8NoBom -Path $sourceMarkerPath -Content (($markerObj | ConvertTo-Json -Depth 4) + "`n")
+    Write-InstallOutput $(if ($isCurrent) { 'ALREADY_INSTALLED' } else { 'INSTALLED' }) $source $destination
+    exit 0
+  }
+
+  if ($Remove) {
+    if ($null -eq $existing) {
+      Write-InstallOutput 'NOT_INSTALLED' $source $destination
+      exit 0
+    }
     $existingTarget = Get-JunctionTarget $existing
     if ($null -eq $existingTarget -or $existingTarget -ne $source) {
       throw "Refusing to remove an unverified discovery path: $destination"
     }
-
     [System.IO.Directory]::Delete($destination, $false)
     if (-not (Test-Path -LiteralPath $skillFile -PathType Leaf)) {
       throw 'Canonical Skill source was unexpectedly affected during rollback.'
     }
-
-    Write-Output 'REMOVED'
-    Write-Output "Source: $source"
-    Write-Output "Discovery: $destination"
+    Write-InstallOutput 'REMOVED' $source $destination
     exit 0
   }
 
@@ -368,23 +404,16 @@ try {
     if ($null -eq $existingTarget -or $existingTarget -ne $source) {
       throw "Refusing to replace a conflicting discovery path: $destination"
     }
-
-    Write-Output 'ALREADY_INSTALLED'
-    Write-Output "Source: $source"
-    Write-Output "Discovery: $destination"
+    Write-InstallOutput 'ALREADY_INSTALLED' $source $destination
     exit 0
   }
 
   New-Item -ItemType Junction -Path $destination -Target $source | Out-Null
   $created = Get-Item -LiteralPath $destination -Force
-  $createdTarget = Get-JunctionTarget $created
-  if ($createdTarget -ne $source) {
+  if ((Get-JunctionTarget $created) -ne $source) {
     throw "Created Junction does not resolve to the canonical source: $destination"
   }
-
-  Write-Output 'INSTALLED'
-  Write-Output "Source: $source"
-  Write-Output "Discovery: $destination"
+  Write-InstallOutput 'INSTALLED' $source $destination
   exit 0
 }
 catch {

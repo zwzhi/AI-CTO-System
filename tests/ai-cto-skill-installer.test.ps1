@@ -176,6 +176,48 @@ try {
     Assert-Equal $hRemove.ExitCode 0 "$h rollback must succeed."
   }
 
+  foreach ($h in @('workbuddy', 'doubao')) {
+    $hRoot = Join-Path $testRoot "$h-skills"
+    New-Item -ItemType Directory -Path $hRoot -Force | Out-Null
+    $hDest = Join-Path $hRoot 'ai-cto-system'
+    $hMarkerPath = Join-Path $hDest '.ai-cto-source.json'
+
+    $hInstall = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot)
+    Assert-Equal $hInstall.ExitCode 0 "$h installation must succeed. Output: $($hInstall.Output)"
+    Assert-True $hInstall.Output.Contains('INSTALLED') "$h first install must report INSTALLED."
+    $hItem = Get-Item -LiteralPath $hDest -Force
+    Assert-True ($null -eq $hItem.LinkType) "$h skill directory must be a real directory for desktop UI discovery."
+    $hDestSkill = Join-Path $hDest 'SKILL.md'
+    Assert-True (Test-Path -LiteralPath $hDestSkill -PathType Leaf) "$h SKILL.md must be synced."
+    $hActualHash = (Get-FileHash -LiteralPath $hDestSkill -Algorithm SHA256).Hash
+    Assert-Equal $hActualHash $expectedSkillHash "$h synced SKILL.md hash must match canonical source."
+    Assert-True (Test-Path -LiteralPath $hMarkerPath -PathType Leaf) "$h provenance marker must be created."
+    $hMarker = Get-Content -LiteralPath $hMarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    Assert-Equal $hMarker.canonicalSkillSource (Get-NormalizedPath $expectedSource) "$h provenance marker must bind canonicalSkillSource."
+    Assert-Equal $hMarker.version $expectedVersion "$h provenance marker version must match package.json."
+    Assert-Equal $hMarker.targetHost $h "$h provenance marker targetHost must match $h."
+
+    $hSecond = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot)
+    Assert-Equal $hSecond.ExitCode 0 "$h second installation must succeed."
+    Assert-True $hSecond.Output.Contains('ALREADY_INSTALLED') "$h second installation must report ALREADY_INSTALLED."
+
+    $hRemove = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot, '-Remove')
+    Assert-Equal $hRemove.ExitCode 0 "$h rollback must succeed."
+    Assert-True $hRemove.Output.Contains('REMOVED') "$h rollback must report REMOVED."
+    Assert-True (-not (Test-Path -LiteralPath $hDest)) "$h rollback must remove synced skill directory."
+    Assert-True (Test-Path -LiteralPath $expectedSource) "$h rollback must preserve canonical source."
+
+    New-Item -ItemType Directory -Path $hDest -Force | Out-Null
+    $hSentinel = Join-Path $hDest 'preserve-desktop.txt'
+    Set-Content -LiteralPath $hSentinel -Value 'preserve' -Encoding ASCII
+    $hConflictInstall = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot)
+    Assert-True ($hConflictInstall.ExitCode -ne 0) "$h conflict installation must fail."
+    Assert-True (Test-Path -LiteralPath $hSentinel) "$h conflict contents must remain untouched."
+    $hConflictRemove = Invoke-Installer @('-TargetHost', $h, '-SkillRoot', $hRoot, '-Remove')
+    Assert-True ($hConflictRemove.ExitCode -ne 0) "$h unverified rollback must fail."
+    Assert-True (Test-Path -LiteralPath $hSentinel) "$h unverified target must remain untouched."
+  }
+
   Write-Output 'PASS: AI CTO Skill installer is idempotent and conflict-safe.'
 }
 finally {

@@ -12,9 +12,9 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, North Star anti-drift alignment, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode** with zero third-party runtime dependencies (`v3.5.1`).
+> **Give your AI coding agent an on-site Principal Architect & Quality Gatekeeper** — covering **first-principles tech framing, North Star anti-drift alignment, tiered architecture control, codebase health probing, 3-layer project memory, falsification QA, atomic deployment, and legacy onboarding**, natively built for **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode / WorkBuddy / Doubao (豆包)** with zero third-party runtime dependencies (`v3.6.0`).
 
-**Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
+**Dual-Plane Architecture ([ADR-0001](./docs/en/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md))**: `AI-CTO-System` is the **Governance, Architecture Decision & Deterministic Probe Plane**; your host agent (Antigravity / Claude Code / Cursor / Codex / ZCode / WorkBuddy / Doubao) is the **Execution Plane** handling model inference, file I/O, shell execution, subagents, and browser testing. No background daemon, no second runtime state machine.
 
 ---
 
@@ -99,16 +99,18 @@ See [04 · Onboarding & Ops](./docs/en/04-ONBOARDING_AND_OPS.md) and [AGENTS_EN.
 > **Cross-Platform Installers**: Supports **Windows PowerShell** (`install-ai-cto-skill.ps1`) and **macOS / Linux Bash** (`install-ai-cto-skill.sh`), using zero-duplication symlinks/Junctions or provenance-bound thin plugins.
 
 ```powershell
-# Windows PowerShell: install for all 5 hosts at once, or pick a specific host
+# Windows PowerShell: install for all 7 hosts at once, or pick a specific host
 powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost all
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost claude
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost cursor
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost workbuddy
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost doubao
 ```
 
 ```bash
-# macOS / Linux Bash: install for all 5 hosts or a specific host
+# macOS / Linux Bash: install for all 7 hosts or a specific host
 bash ./scripts/install-ai-cto-skill.sh --host all
 ```
+
+> **Zero-Config GUI `.zip` Import (WorkBuddy & Doubao Desktop)**: Download the release `.zip` and drag it directly into WorkBuddy (Skills → Import Skill) or Doubao Desktop (Work-Task → My Skills → Upload Skill)—self-contained root `SKILL.md` resolves Playbooks and CLI automatically with zero env-var setup.
 
 ```bash
 # Zero-install via npx (or after npm i -g ai-cto-system)
@@ -126,6 +128,6 @@ See [Getting Started (EN)](./docs/en/GETTING_STARTED.md) for full setup and chat
 
 ## Versioning & License
 
-- **Current Sealed Version**: **`v3.5.1`** (zero-bloat **3-line North Star Compass** embedded at the top of `AGENTS.md`—Core North Star, Persistent Non-Goals, and Trade-off Priority—wired across framing/onboarding, routine design-fork alignment, and adversarial review without adding a separate `VISION.md`; continuing risk-placed 1-round adversarial review + `no-op / auto-fix / ask-user` triage, disposable `git worktree` isolation, intent + settled-decisions review packet, anti-source-grep fake test rule, two-tier targeted vs pre-release regression, absent-reviewer summaries with unverified/override honesty, entry-doc anti-bloat & human-review miss calibration, 12 sanitized production pitfall cards, `PROJECT_STATE.md` drift probes, OIDC provenance publishing, 8-hop Electron boundary probe, and full 5-host `zh-CN` / `en` parity).
+- **Current Sealed Version**: **`v3.6.0`** (expanded to **7-host native support**—adding **WorkBuddy** and **Doubao Desktop** provenance-verified real-directory installers, CI coverage, zero-config `.zip` self-contained path resolution, and Doubao pure-chat no-shell anti-fabrication guardrail; continuing the zero-bloat **3-line North Star Compass** embedded at the top of `AGENTS.md`, risk-placed 1-round adversarial review + `no-op / auto-fix / ask-user` triage, disposable `git worktree` isolation, intent + settled-decisions review packet, anti-source-grep fake test rule, two-tier targeted vs pre-release regression, absent-reviewer summaries with unverified/override honesty, entry-doc anti-bloat & human-review miss calibration, 12 sanitized production pitfall cards, `PROJECT_STATE.md` drift probes, OIDC provenance publishing, 8-hop Electron boundary probe, and full 7-host `zh-CN` / `en` parity).
 - **Historical Archive**: `v2.1.2` full legacy governance docs & mock runtime preserved permanently via Git tag `v2.1.2`.
 - **License**: [Apache License 2.0](./LICENSE).

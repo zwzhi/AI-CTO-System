@@ -12,11 +12,11 @@
 [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](./LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933)](./package.json)
 
-> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、北极星防跑偏、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode**，零第三方运行时依赖（`v3.5.1`）。
+> **给 AI 编程工具装上一位“驻场技术总监 + 工程监理”** —— 覆盖 **立项选型、北极星防跑偏、架构管控、代码体检、三层文档记忆、证伪验收、原子发布与老项目接管** 的全流程治理系统，原生适配 **Antigravity (AGY) / Claude Code / Cursor / Codex / ZCode / WorkBuddy / 豆包 (Doubao)**，零第三方运行时依赖（`v3.6.0`）。
 >
 > *Principal Architect & Deterministic Quality Gatekeeper for AI coding agents — cognitive Playbooks, 3-layer project memory, and a zero-dependency Node.js probe/gate CLI (`--lang zh|en`).*
 
-**定位与双平面分离（[ADR-0001](./docs/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md)）**：`AI-CTO-System` 是**治理、架构决策与确定性探针平面**；宿主 Agent（Antigravity / Claude Code / Cursor / Codex / ZCode）是**执行平面**，负责模型推理、文件读写、Shell、子代理并发与浏览器实测。不另起后台守护进程，也不造第二套运行时状态机。
+**定位与双平面分离（[ADR-0001](./docs/adr/ADR-0001-GOVERNANCE-HOST-SEPARATION.md)）**：`AI-CTO-System` 是**治理、架构决策与确定性探针平面**；宿主 Agent（Antigravity / Claude Code / Cursor / Codex / ZCode / WorkBuddy / 豆包）是**执行平面**，负责模型推理、文件读写、Shell、子代理并发与浏览器实测。不另起后台守护进程，也不造第二套运行时状态机。
 
 ---
 
@@ -56,7 +56,7 @@ flowchart TD
 
 ### 功能一：无感自动介入与 `L0–L4` 防拖慢智能路由（ABS 刹车机制）
 
-详见 [薄网关入口](./skills/ai-cto-system/SKILL.md) 与 [00 · 宪法、路由与五宿主映射](./docs/00-CONSTITUTION_AND_ROUTING.md)：
+详见 [薄网关入口](./skills/ai-cto-system/SKILL.md) 与 [00 · 宪法、路由与七宿主映射](./docs/00-CONSTITUTION_AND_ROUTING.md)：
 
 - **自动介入与随时退出**：无需每次手动输入前缀命令，系统自动识别立项、接管、开发与排障意图；只要输入 `AI_CTO_MODE: OFF`、`普通模式处理`、`不要使用 AI CTO System` 或 `本次禁用 AI CTO Skill`，立刻退出治理（仍受宿主安全边界约束），输入 `AI_CTO_MODE: ON` 可重新启用。
 - **五级路由（先路由，后按需读档）**：
@@ -226,18 +226,20 @@ AI-CTO-System/
 > **跨平台支持**：支持 **Windows PowerShell**（`install-ai-cto-skill.ps1`）与 **macOS / Linux Bash**（`install-ai-cto-skill.sh`），均采用软链/Junction 或来源绑定薄插件，零重复副本。
 
 ```powershell
-# Windows PowerShell：一键安装全部 5 个宿主（Antigravity / Claude Code / Cursor / Codex / ZCode）
+# Windows PowerShell：一键安装全部 7 个宿主（Antigravity / Claude Code / Cursor / Codex / ZCode / WorkBuddy / 豆包）
 powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost all
 
-# 或按需单装指定宿主（支持 antigravity / claude / cursor / codex / zcode）
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost claude
-powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost cursor
+# 或按需单装指定宿主（支持 antigravity / claude / cursor / codex / zcode / workbuddy / doubao）
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost workbuddy
+powershell -ExecutionPolicy Bypass -File .\scripts\install-ai-cto-skill.ps1 -TargetHost doubao
 ```
 
 ```bash
-# macOS / Linux Bash：一键安装全部 5 个宿主或指定宿主
+# macOS / Linux Bash：一键安装全部 7 个宿主或指定宿主
 bash ./scripts/install-ai-cto-skill.sh --host all
 ```
+
+> **WorkBuddy / 豆包电脑版零配置导入**：也可直接下载 Release 压缩包，在 WorkBuddy「技能 → 导入技能」或豆包电脑版「工作任务 → 我的技能 → 上传技能」中直接拖入 `.zip` 使用，无需配置环境变量。
 
 同时建议设置用户级环境变量 `AI_CTO_SYSTEM_ROOT` 指向本仓库根目录，详见 [安装与首次使用指南](./docs/GETTING_STARTED.md)。
 
@@ -271,6 +273,6 @@ node bin/ai-cto.mjs distill /path/to/project --lang zh
 
 ## 版本演进与许可证
 
-- **当前版本**：**`v3.5.1`**（在 `AGENTS.md` 顶部嵌入零膨胀 **3 行北极星罗盘**——核心北极星 / 长期抗拒歪路 / 两难取舍优先级，贯通「立项接管定星 → 编码分叉对星 → 独立复审验星」防弯路闭环；延续风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码匹配假测试铁律、两段式最终产物验证、不在场拍板单、入口防肥胖与人工审稿校准、12 张脱敏实战避坑卡、`PROJECT_STATE.md` 漂移探针、OIDC 免密钥发布、Electron 8 跳边界探针与五宿主全双语对齐）。
+- **当前版本**：**`v3.6.0`**（全面拓展至 **七宿主原生适配**——新增 **WorkBuddy** 与 **豆包电脑版** 来源校验实目录安装器、CI 校验、`.zip` 拖拽免配环境变量自包含寻址以及豆包纯对话无终端防脑补护栏；延续 `AGENTS.md` 顶部零膨胀 **3 行北极星罗盘**「定星 → 对星 → 验星」防弯路闭环、风险落点式 1 轮独立对抗复审、临时 `git worktree` 隔离、意图+已拍板取舍干净包、`no-op / auto-fix / ask-user` 三级分流停靠、反源码匹配假测试铁律、两段式最终产物验证、不在场拍板单、入口防肥胖与人工审稿校准、12 张脱敏实战避坑卡、`PROJECT_STATE.md` 漂移探针、OIDC 免密钥发布、Electron 8 跳边界探针与七宿主全双语对齐）。
 - **历史归档基线**：`v2.1.2` 全量历史治理文档与 Mock 原型已通过 Git Tag `v2.1.2` 永久保留追溯。
 - **开源协议**：基于 [Apache License 2.0](./LICENSE) 开源。

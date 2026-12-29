@@ -98,11 +98,31 @@ foreach ($line in $fmLines) {
   if ($line -match '^([A-Za-z0-9_-]+)\s*:\s*(.*)$') {
     $k = $Matches[1]
     Assert-True ($allowedProps -contains $k) "Unexpected key in SKILL.md frontmatter: $k"
-    if ($k -eq 'description') { $descVal = $Matches[2].Trim().Trim('"').Trim("'") }
+    if ($k -eq 'description') {
+      $rawDesc = $Matches[2].Trim()
+      if ($rawDesc.Contains(': ')) {
+        Assert-True (($rawDesc.StartsWith('"') -and $rawDesc.EndsWith('"')) -or ($rawDesc.StartsWith("'") -and $rawDesc.EndsWith("'"))) 'skills/ai-cto-system/SKILL.md description containing ": " must be quoted for YAML parsers.'
+      }
+      $descVal = $rawDesc.Trim('"').Trim("'")
+    }
   }
 }
 Assert-True ($descVal.Length -gt 0 -and $descVal.Length -le 1024) 'Frontmatter description must be 1..1024 chars.'
 Assert-True (-not ($descVal.Contains('<') -or $descVal.Contains('>') -or $descVal.StartsWith('[TODO:'))) 'Frontmatter description contains invalid angle brackets or TODO.'
+
+$rootSkillFile = Join-Path $repoRoot 'SKILL.md'
+Assert-True (Test-Path -LiteralPath $rootSkillFile -PathType Leaf) 'Repository root SKILL.md must exist for self-contained .zip uploads.'
+$rootSkillText = Get-Content -LiteralPath $rootSkillFile -Raw -Encoding UTF8
+$rootFmMatch = [regex]::Match($rootSkillText, '^---\r?\n([\s\S]*?)\r?\n---\r?\n')
+Assert-True $rootFmMatch.Success 'Root SKILL.md must start with valid YAML frontmatter.'
+$rootDescRaw = ''
+foreach ($line in ($rootFmMatch.Groups[1].Value -split '\r?\n')) {
+  if ($line -match '^description\s*:\s*(.*)$') { $rootDescRaw = $Matches[1].Trim() }
+}
+Assert-True ($rootDescRaw.Length -gt 0) 'Root SKILL.md frontmatter must declare description.'
+if ($rootDescRaw.Contains(': ')) {
+  Assert-True (($rootDescRaw.StartsWith('"') -and $rootDescRaw.EndsWith('"')) -or ($rootDescRaw.StartsWith("'") -and $rootDescRaw.EndsWith("'"))) 'Root SKILL.md description containing ": " must be quoted for YAML parsers.'
+}
 
 if (Test-Path -LiteralPath $quickValidate -PathType Leaf) {
   $env:PYTHONUTF8 = '1'
@@ -115,14 +135,20 @@ else {
   Write-Output 'INFO: Local Codex quick_validate.py not present (CI runner); built-in frontmatter contract passed.'
 }
 
-$agyMarkerPath = Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\.antigravity-source.json'
-if (Test-Path -LiteralPath $agyMarkerPath -PathType Leaf) {
-  $agyMarker = Get-Content -LiteralPath $agyMarkerPath -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($agyMarker.canonicalRepositoryRoot -eq $repoRoot) {
-    $expectedHash = (Get-FileHash -LiteralPath $skillFile -Algorithm SHA256).Hash
-    $syncedSkill = Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\skills\ai-cto-system\SKILL.md'
-    $actualHash = if (Test-Path -LiteralPath $syncedSkill -PathType Leaf) { (Get-FileHash -LiteralPath $syncedSkill -Algorithm SHA256).Hash } else { '' }
-    Assert-True ($actualHash -eq $expectedHash) "Installed Antigravity SKILL.md is out of sync with canonical source. Run: scripts\install-ai-cto-skill.ps1 -TargetHost antigravity"
+$expectedHash = (Get-FileHash -LiteralPath $skillFile -Algorithm SHA256).Hash
+$wbHome = if (-not [string]::IsNullOrWhiteSpace($env:WORKBUDDY_HOME)) { $env:WORKBUDDY_HOME } else { Join-Path $env:USERPROFILE '.workbuddy' }
+$localCopies = @(
+  @{ Host = 'antigravity'; Marker = (Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\.antigravity-source.json'); Skill = (Join-Path $env:USERPROFILE '.gemini\config\plugins\ai-cto-system\skills\ai-cto-system\SKILL.md') },
+  @{ Host = 'workbuddy'; Marker = (Join-Path $wbHome 'skills\ai-cto-system\.ai-cto-source.json'); Skill = (Join-Path $wbHome 'skills\ai-cto-system\SKILL.md') },
+  @{ Host = 'doubao'; Marker = (Join-Path $env:USERPROFILE 'Doubao\skills\ai-cto-system\.ai-cto-source.json'); Skill = (Join-Path $env:USERPROFILE 'Doubao\skills\ai-cto-system\SKILL.md') }
+)
+foreach ($copy in $localCopies) {
+  if (Test-Path -LiteralPath $copy.Marker -PathType Leaf) {
+    $markerObj = Get-Content -LiteralPath $copy.Marker -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($markerObj.canonicalRepositoryRoot -eq $repoRoot) {
+      $actualHash = if (Test-Path -LiteralPath $copy.Skill -PathType Leaf) { (Get-FileHash -LiteralPath $copy.Skill -Algorithm SHA256).Hash } else { '' }
+      Assert-True ($actualHash -eq $expectedHash) "Installed $($copy.Host) SKILL.md is out of sync with canonical source. Run: scripts\install-ai-cto-skill.ps1 -TargetHost $($copy.Host)"
+    }
   }
 }
 

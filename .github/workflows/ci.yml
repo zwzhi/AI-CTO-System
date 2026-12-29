@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: '24'
       - run: npm test
-      - name: Test POSIX bash installer (Claude / Cursor / Codex / ZCode / AGY)
+      - name: Test POSIX bash installer (7 hosts)
         run: |
           TMP_CI="$(mktemp -d)"
           trap 'rm -rf "$TMP_CI"' EXIT
@@ -28,6 +28,11 @@ jobs:
           bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" | grep -q "ALREADY_INSTALLED"
           bash scripts/install-ai-cto-skill.sh --host claude --skill-root "$TMP_CI/claude-skills" --remove | grep -q "REMOVED"
           bash scripts/install-ai-cto-skill.sh --host cursor --skill-root "$TMP_CI/cursor-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host workbuddy --skill-root "$TMP_CI/wb-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host workbuddy --skill-root "$TMP_CI/wb-skills" | grep -q "ALREADY_INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host workbuddy --skill-root "$TMP_CI/wb-skills" --remove | grep -q "REMOVED"
+          bash scripts/install-ai-cto-skill.sh --host doubao --skill-root "$TMP_CI/db-skills" | grep -q "INSTALLED"
+          bash scripts/install-ai-cto-skill.sh --host doubao --skill-root "$TMP_CI/db-skills" --remove | grep -q "REMOVED"
           bash scripts/install-ai-cto-skill.sh --host antigravity --plugin-root "$TMP_CI/agy-plugin" | grep -q "INSTALLED"
           bash scripts/install-ai-cto-skill.sh --host antigravity --plugin-root "$TMP_CI/agy-plugin" --remove | grep -q "REMOVED"
 

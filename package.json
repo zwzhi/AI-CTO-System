@@ -1,7 +1,7 @@
 {
   "name": "ai-cto-system",
-  "version": "3.5.1",
-  "description": "Principal Architect & deterministic codebase probe/gate CLI and Agent Skill for Antigravity, Claude Code, Cursor, Codex, and ZCode.",
+  "version": "3.6.0",
+  "description": "Principal Architect & deterministic codebase probe/gate CLI and Agent Skill for Antigravity, Claude Code, Cursor, Codex, ZCode, WorkBuddy, and Doubao.",
   "license": "Apache-2.0",
   "author": "zwzhi",
   "homepage": "https://github.com/zwzhi/AI-CTO-System#readme",
@@ -21,6 +21,8 @@
     "codex",
     "antigravity",
     "zcode",
+    "workbuddy",
+    "doubao",
     "software-architecture",
     "code-quality",
     "static-analysis",

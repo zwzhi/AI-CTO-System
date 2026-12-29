@@ -34,17 +34,17 @@
 3. **验证强度按阶段解耦**：原型打样期与日常本地小提交跑最新构建的关联模块靶向实测 + `ai-cto gate`；里程碑收口、生产部署与正式发版前集中跑完整对照组证伪 + 最终产物全仓回归 + 发版四项硬读回。
 4. **本地闭环免打扰与北极星对星**：需求明确后，遇到局部实现分叉先按 `AGENTS.md` 置顶的**3 行北极星罗盘**（核心价值 / 长期抗拒歪路 / 两难取舍优先级）自主裁剪过度设计、避免返工弯路，本地“写代码 → 跑测试 → 修报错与确定性 `auto-fix` 机械小错至全绿”一气呵成再汇报；仅在 `ask-user` 产品意图歧义或触碰远端/生产单向门（`commit / push / deploy / 生产写操作`）时精准刹车等待拍板。
 
-## 3. 五宿主执行面映射（Codex / ZCode / Claude Code / Cursor / Antigravity）
+## 3. 七宿主执行面映射（Codex / ZCode / Claude Code / Cursor / Antigravity / WorkBuddy / 豆包）
 
-| 治理需求 | Codex / ZCode | Claude Code | Cursor | Antigravity (AGY) |
-|---|---|---|---|---|
-| 局部开发 | 直接工作区 | 直接工作区（`CLAUDE.md` 可 `@AGENTS.md`） | 直接工作区（Agent / `.cursor/skills`） | Plan / Execute 直接工作区 |
-| `L3+` 1 轮复审 / 并行 | Subagent / Worktree | Task Subagents | Subagents / Composer | `invoke_subagent`（`research` / `self`）或 `run_workflow` |
-| 外部数据与浏览器实测 | MCP / Plugin | MCP / Bash | MCP / Browser | MCP Servers / `browser` 子代理 / Plugins |
-| 长任务 / 定期巡检 | Goal / Cron | Hooks / Scheduled | Background Agents | `/goal` + `update_steps` / `schedule` |
-| 高风险与阶段门禁 | 受控工作区 + Approval | Permission Prompts + Hooks | Confirmation / Checkpoints | Plan Mode 设计确认 + 分离授权读回 |
+| 治理需求 | Codex / ZCode | Claude Code | Cursor | Antigravity (AGY) | WorkBuddy | 豆包 (Doubao) |
+|---|---|---|---|---|---|---|
+| 局部开发与安装 | 直接工作区 | 直接工作区（`CLAUDE.md` 可 `@AGENTS.md`） | 直接工作区（Agent / `.cursor/skills`） | Plan / Execute 直接工作区 | 直接工作区 + Shell（`~/.workbuddy/skills` 或 `.zip` 导入） | 【工作任务】本地工作区或纯对话顾问模式（`~/Doubao/skills` 或「我的技能」上传） |
+| `L3+` 1 轮复审 / 并行 | Subagent / Worktree | Task Subagents | Subagents / Composer | `invoke_subagent`（`research` / `self`）或 `run_workflow` | Teams / Subagents | 单会话对抗清单复核 |
+| 外部数据与浏览器实测 | MCP / Plugin | MCP / Bash | MCP / Browser | MCP Servers / `browser` 子代理 / Plugins | MCP 连接器 / 内置浏览器 | 连接器 / MCP |
+| 长任务 / 定期巡检 | Goal / Cron | Hooks / Scheduled | Background Agents | `/goal` + `update_steps` / `schedule` | Tasks / 自动化计划 | 工作任务模式 |
+| 高风险与阶段门禁 | 受控工作区 + Approval | Permission Prompts + Hooks | Confirmation / Checkpoints | Plan Mode 设计确认 + 分离授权读回 | MCP 审批 + 分离授权读回 | 人工确认 + **无本地终端防脑补铁律** |
 
-Host Surface 不可用时如实报告 `NOT_AVAILABLE`，严禁虚构执行结果。
+Host Surface 不可用时如实报告 `NOT_AVAILABLE`，严禁虚构执行结果。特别在**豆包纯对话模式（无本地终端/磁盘权限）**下，正常执行认知立项、北极星对星、三方案权衡与代码片段审查，并如实标注 `ai-cto` CLI 探针 `NOT_AVAILABLE`（可附 `npx ai-cto-system inspect <dir>` 供用户本地自跑），**严禁大模型脑补伪造静态扫描或测试输出**。
 
 ## 4. 不可协商的工程红线
 

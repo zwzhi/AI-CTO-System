@@ -206,4 +206,17 @@ foreach ($spec in $versionlessHeaderSpecs) {
   Assert-True ($headText -notmatch '\bv3\.\d+\b') "Hardcoded minor version found in top $($spec.Lines) lines of $($spec.Path)"
 }
 
+foreach ($hostDoc in @(
+  'README.md',
+  'README_EN.md',
+  'SKILL.md',
+  'docs\00-CONSTITUTION_AND_ROUTING.md',
+  'docs\en\00-CONSTITUTION_AND_ROUTING.md',
+  'docs\adr\ADR-0001-GOVERNANCE-HOST-SEPARATION.md',
+  'docs\en\adr\ADR-0001-GOVERNANCE-HOST-SEPARATION.md'
+)) {
+  $hostDocText = Get-Content -LiteralPath (Join-Path $root $hostDoc) -Raw -Encoding UTF8
+  Assert-True ($hostDocText -notmatch '五宿主|5-host|Five-Host|all five host') "Stale 5-host reference found in $hostDoc (expected 7-host)."
+}
+
 Write-Output "PASS: v$pkgVersion playbooks, templates, user_brain, $($knCards.Count) knowledge cards, version headers, and links are valid."
